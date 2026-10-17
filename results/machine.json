@@ -1,0 +1,12 @@
+{
+    "run_utc":  "2026-10-17T23:45:20.0453341Z",
+    "cpu":  "AMD Ryzen 7 3700X 8-Core Processor             ",
+    "physical_cores":  8,
+    "logical_processors":  16,
+    "physical_memory_bytes":  34301616128,
+    "os":  "Майкрософт Windows 11 Pro",
+    "os_version":  "10.0.22631",
+    "process_architecture":  null,
+    "git_revision":  "b3ee1bbb68fc6b89528b0e365c1150f0cda66e20",
+    "source_tree_dirty":  false
+}

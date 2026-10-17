@@ -1,0 +1,1 @@
+{"algebra":"PASS","assertions":2523736,"failures":0,"fixed_key":"0x89AB","exhaustive_states":65536,"permutations":24,"negative_carry_detected":true,"negative_table_detected":true,"max_float64_error":1.1918749628128049e-15,"tolerance":2e-14,"hot_allocations":0}
