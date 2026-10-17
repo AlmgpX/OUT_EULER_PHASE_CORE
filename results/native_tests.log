@@ -1,0 +1,64 @@
+Start testing: Oct 18 02:47 Беларусь (зима)
+----------------------------------------------------------
+1/3 Testing: algebra
+1/3 Test: algebra
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build/out_euler_phase_tests.exe"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build
+"algebra" start time: Oct 18 02:47 Беларусь (зима)
+Output:
+----------------------------------------------------------
+ALGEBRA PASS; assertions=2523736 failures=0 max_float64_error=1.19187e-15 hot_allocations=0
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"algebra" end time: Oct 18 02:47 Беларусь (зима)
+"algebra" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/3 Testing: reject_carry_mutant
+2/3 Test: reject_carry_mutant
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build/out_euler_phase_tests.exe" "--mutate-bind"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build
+"reject_carry_mutant" start time: Oct 18 02:47 Беларусь (зима)
+Output:
+----------------------------------------------------------
+FAIL control vectors
+FAIL opposite involution
+FAIL identity and inverse
+FAIL every key recovery
+FAIL opposite involution
+FAIL identity and inverse
+FAIL every key recovery
+FAIL opposite involution
+FAIL identity and inverse
+FAIL every key recovery
+FAIL opposite involution
+FAIL identity and inverse
+ALGEBRA FAIL; assertions=2523736 failures=256241 max_float64_error=1.19187e-15 hot_allocations=0
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"reject_carry_mutant" end time: Oct 18 02:47 Беларусь (зима)
+"reject_carry_mutant" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/3 Testing: reject_table_mutant
+3/3 Test: reject_table_mutant
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build/out_euler_phase_tests.exe" "--mutate-table"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build
+"reject_table_mutant" start time: Oct 18 02:47 Беларусь (зима)
+Output:
+----------------------------------------------------------
+FAIL independent cosine reference
+ALGEBRA FAIL; assertions=2523736 failures=1 max_float64_error=0.05 hot_allocations=0
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"reject_table_mutant" end time: Oct 18 02:47 Беларусь (зима)
+"reject_table_mutant" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Oct 18 02:47 Беларусь (зима)

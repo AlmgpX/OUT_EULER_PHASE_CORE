@@ -92,3 +92,42 @@ a separate paid written agreement with Алексей Савельев. Contact
 The adapted license's verified origin and the founder's permission change are
 recorded in [LICENSING.md](LICENSING.md). The repository remains private pending
 public-release review.
+
+## Measured result — 2026-10-18
+
+**ALGEBRA PASS / BASELINE PARITY PASS / EMPIRICAL NO-GO.**
+Measured code revision: `2504f5faaddfb0c00541164cead6f52e664cfc2e`.
+MSVC 19.44.35228.0, Release x64; Ryzen 7 3700X, Windows 11 Pro, approximately 32 GiB RAM.
+Confirmatory seeds 1001..1030, four dimensions, three loads, four methods: 1,440 rows.
+Every replay matched; every measured query and integer hot loop made zero C++ new calls.
+2,523,736 algebra assertions passed; both intentionally faulty implementations failed
+the intended predicates. Maximum independent float64 error was 1.19187e-15 (limit 2e-14).
+
+Primary condition, load 64; accuracy is the mean across seeds. Direct and directed
+accuracy are identical seed by seed; paired improvement and its observed CI are zero.
+Latency columns show the mean of seedwise query p95 values, including timer overhead.
+
+| Coordinates | Novel accuracy, both | 95% accuracy CI | Direct p95, ns | Directed p95, ns | Resident bytes, direct / directed |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 4 | 98.54% | 97.37–99.72% | 313 | 810 | 3464 / 3508 |
+| 16 | 98.96% | 98.01–99.91% | 943 | 3050 | 3704 / 3748 |
+| 64 | 97.19% | 95.56–98.82% | 3137 | 10960 | 6176 / 6244 |
+| 256 | 98.13% | 96.46–99.79% | 11273 | 42470 | 16136 / 16228 |
+
+In the 4-coordinate encode/decode microbenchmark, direct storage measured 4.93 ns/state,
+XOR/permutation 14.54, basic Euler 11.19 and directed Euler 90.20. This is a batch
+measurement on one machine, not individual-operation latency or an application speedup.
+Basic phase arithmetic is useful for exact modular composition and is cheaper than
+this XOR/permutation implementation in that microbenchmark. Direct storage is the
+fastest control; directed transforms did not improve accuracy and increased query
+cost. Extra permutations also consume bytes that a direct store can use for events.
+
+The evidence accumulator preserves a distinction that phase sums alone would lose:
+absence versus strong opposing sources. Its record and provenance cost is explicit.
+This is a useful bounded data structure, not proof of a new AI or extra information
+capacity. The current empirical result does not justify an AI integration claim.
+Preliminary protocol-v1 results are retained in commit `ceceea3`; the amendment and
+fresh confirmatory seeds are documented in EXPERIMENT_PROTOCOL.md. Full machine-readable
+values and paired confidence intervals are in `results/euler_phase_report.json`.
+`memory_per_state_bytes` means packed coordinates only; per-stored-event bytes amortize
+the complete resident model, including keys, padding, role/source/cause records and LUT.
