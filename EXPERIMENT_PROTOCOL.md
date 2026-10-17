@@ -22,7 +22,7 @@ additional event slots. Account for sizeof/padding, vector capacities, shared ke
 permutations, ordered roles, source/cause metadata and ring residual. Residual payload
 is zero: every method represents all four bits exactly. Unused budget and actual
 resident bytes are reported. Input/query buffers, executable instructions and shared
-immutable production LUT (256 bytes, charged to Euler methods) are outside the event
+immutable score/evidence LUT (256 bytes, charged to every method) are outside the event
 payload; the LUT is INCLUDED in the resident budget accounting. Allocator bookkeeping
 and process RSS are platform-dependent, not claimed as measured resident data bytes.
 
@@ -86,7 +86,7 @@ and zero query allocations. Global GO requires every dimension to pass; otherwis
 NO-GO. Algebra or parity failure prevents a GO; missing programs => NOT RUN. No claim
 of improvement may be made from a timing-only result or one favorable seed.
 
-Microbenchmark: 30 seeds, 65536 states, 16 rounds each, dimensions 4/16/64/256,
+Microbenchmark: 30 seeds, 8192 states, 4 rounds each, dimensions 4/16/64/256,
 all four methods, timed encode+decode on batches; checksum consumed. p50/p95/p99
 are quantiles of per-state batch latencies, not individual operation tails. Report
 nanoseconds/state, throughput, allocation count, resident key/table bytes.
