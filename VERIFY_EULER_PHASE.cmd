@@ -1,6 +1,9 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
+set "VSLANG=1033"
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\begin_run.ps1
+if errorlevel 1 goto failed
 if not defined OUT_EULER_CMAKE set "OUT_EULER_CMAKE=cmake"
 where "%OUT_EULER_CMAKE%" >nul 2>nul
 if errorlevel 1 if exist "E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" set "OUT_EULER_CMAKE=E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
@@ -40,5 +43,5 @@ if errorlevel 1 goto failed
 echo Verification complete. See results\euler_phase_report.txt
 exit /b 0
 :failed
-echo Verification FAILED. Remaining stages NOT RUN; existing reports may be from a previous run.
+echo Verification FAILED. Uncompleted report stages remain NOT RUN; previous results are archived.
 exit /b 1

@@ -13,7 +13,7 @@ $info = [ordered]@{
     os_version = $os.Version
     process_architecture = $env:PROCESSOR_ARCHITECTURE
     git_revision = (git -C $root rev-parse HEAD)
-    working_tree_dirty = [bool](git -C $root status --porcelain)
+    source_tree_dirty = [bool](git -C $root status --porcelain -- . ':!results')
 }
 $resultPath = Join-Path $root 'results\machine.json'
 $json = $info | ConvertTo-Json -Depth 4

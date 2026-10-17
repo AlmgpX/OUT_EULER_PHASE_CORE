@@ -97,7 +97,8 @@ int main(int argc, char** argv) {
     check(bad,"reject nonbijection");
     bad=false; try { Context invalid(0,{0,1,2,4}); } catch(const std::invalid_argument&) {bad=true;}
     check(bad,"reject out of range permutation");
-    check(directed_bind(0x1234,0xABCD,ar,br)!=directed_bind(0xABCD,0x1234,ar,br),"directed example differs");
+    check(directed_bind(0x1234,0xABCE,ar,br)!=directed_bind(0xABCE,0x1234,ar,br),"directed example differs");
+    check(directed_bind(0x1234,0xABCD,ar,br)==directed_bind(0xABCD,0x1234,ar,br),"constant-difference reversal collision");
     check(directed_bind(0x0000,0x1111,ar,br)==directed_bind(0x1111,0x0000,ar,br),"unequal reversal collision disclosed");
     EvidenceAccumulator empty, conflict;
     const auto before=empty.result();
