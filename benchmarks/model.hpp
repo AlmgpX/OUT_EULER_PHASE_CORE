@@ -13,6 +13,11 @@ namespace experiment {
 using Clock=std::chrono::steady_clock;
 enum class Method { direct, xor_permutation, euler, directed };
 inline constexpr std::array<const char*,4> names={"direct","xor_permutation","euler","euler_directed"};
+inline constexpr unsigned first_seed=1001,seed_count=30;
+// Distinct role transforms, constructed once outside every measured path.
+inline const out::euler::Context subject_role(0,{0,1,2,3});
+inline const out::euler::Context object_role(0,{1,2,3,0});
+inline constexpr std::size_t role_bytes=2*sizeof(out::euler::Context);
 struct Rng {
     std::uint64_t state;
     std::uint64_t next() {
@@ -68,7 +73,7 @@ public:
     static constexpr std::size_t contexts=8;
     static constexpr std::size_t table_bytes=256; // common score/evidence tables, all methods
     static std::size_t budget() {
-        return sizeof(Store)+64*sizeof(Event<N>)+contexts*(sizeof(Code<N>)+sizeof(std::array<std::uint16_t,N>))+table_bytes;
+        return sizeof(Store)+64*sizeof(Event<N>)+contexts*(sizeof(Code<N>)+sizeof(std::array<std::uint16_t,N>))+table_bytes+role_bytes;
     }
     Store(Method method,unsigned seed):method_(method) {
         Rng keys{0x4B45595312340000ull^seed}, perms{0x5045524D12340000ull^seed};
@@ -87,15 +92,18 @@ public:
         events_.reserve((budget()-fixed)/sizeof(Event<N>));
         if(bytes()>budget()) throw std::runtime_error("Allocator capacity exceeds data budget");
     }
-    std::size_t key_bytes() const {return keys_.capacity()*sizeof(Code<N>)+permutations_.capacity()*sizeof(std::array<std::uint16_t,N>);}
+    std::size_t key_bytes() const {return keys_.capacity()*sizeof(Code<N>)+permutations_.capacity()*sizeof(std::array<std::uint16_t,N>)+(method_==Method::directed?role_bytes:0);}
     std::size_t bytes() const {return sizeof(Store)+key_bytes()+table_bytes+events_.capacity()*sizeof(Event<N>);}
     std::size_t slots() const {return events_.capacity();}
     const auto& events() const {return events_;}
     Code<N> encode(const Code<N>& q,std::uint64_t c) const {
         if(method_==Method::direct) return q;
         Code<N> shifted{}, result{};
-        for(std::size_t i=0;i<N/4;++i) shifted[i]=method_==Method::xor_permutation ?
-            static_cast<out::euler::State>(q[i]^keys_[c][i]) : out::euler::bind(q[i],keys_[c][i]);
+        for(std::size_t i=0;i<N/4;++i) {
+            if(method_==Method::xor_permutation) shifted[i]=static_cast<out::euler::State>(q[i]^keys_[c][i]);
+            else if(method_==Method::directed) shifted[i]=out::euler::directed_bind(q[i],keys_[c][i],subject_role,object_role);
+            else shifted[i]=out::euler::bind(q[i],keys_[c][i]);
+        }
         if(permutations_.empty()) return shifted;
         for(std::size_t j=0;j<N;++j) set<N>(result,j,get<N>(shifted,permutations_[c][j]));
         return result;
@@ -105,8 +113,11 @@ public:
         Code<N> shifted{},result{};
         if(permutations_.empty()) shifted=q;
         else for(std::size_t j=0;j<N;++j) set<N>(shifted,permutations_[c][j],get<N>(q,j));
-        for(std::size_t i=0;i<N/4;++i) result[i]=method_==Method::xor_permutation ?
-            static_cast<out::euler::State>(shifted[i]^keys_[c][i]) : out::euler::unbind(shifted[i],keys_[c][i]);
+        for(std::size_t i=0;i<N/4;++i) {
+            if(method_==Method::xor_permutation) result[i]=static_cast<out::euler::State>(shifted[i]^keys_[c][i]);
+            else if(method_==Method::directed) result[i]=out::euler::recover_subject(shifted[i],keys_[c][i],subject_role,object_role);
+            else result[i]=out::euler::unbind(shifted[i],keys_[c][i]);
+        }
         return result;
     }
     void insert(Event<N> event) {

@@ -116,7 +116,7 @@ template<std::size_t N> Row execute(unsigned seed,unsigned load,Method method,bo
     return row;
 }
 template<std::size_t N> void run_dimension(std::vector<Row>& rows) {
-    for(unsigned load: {16u,64u,256u}) for(unsigned seed=1;seed<=30;++seed) {
+    for(unsigned load: {16u,64u,256u}) for(unsigned seed=first_seed;seed<first_seed+seed_count;++seed) {
         // Rotate execution order to reduce systematic cache/thermal ordering bias.
         std::array<Row,4> paired;
         for(unsigned order=0;order<4;++order) {
@@ -200,13 +200,13 @@ int main(int argc,char** argv) try {
         <<"\",\"pointer_bits\":"<<sizeof(void*)*8<<",\"hardware\":"<<(machine.empty()?"null":machine)
         <<",\"math\":"<<(math.empty()?"null":math)<<",\"microbenchmark\":"<<(bench.empty()?"null":bench)
         <<",\"seed_count\":30,\"seeds\":[";
-    for(unsigned seed=1;seed<=30;++seed) json<<(seed>1?",":"")<<seed;
-    json<<"],\"protocol\":\"EXPERIMENT_PROTOCOL.md v1\",\"comparison_rows\":"<<rows.size()<<",\"groups\":[";
+    for(unsigned seed=first_seed;seed<first_seed+seed_count;++seed) json<<(seed>first_seed?",":"")<<seed;
+    json<<"],\"protocol\":\"EXPERIMENT_PROTOCOL.md v1.1\",\"comparison_rows\":"<<rows.size()<<",\"groups\":[";
     txt<<"OUT EULER PHASE CORE — native Release x64 report\nALGEBRA "<<algebra<<"\nBASELINE PARITY "<<(parity?"PASS":"FAIL")
        <<"\nEMPIRICAL "<<empirical<<"\nCompiler: "<<OUT_COMPILER<<"; build="<<OUT_BUILD<<"; pointer bits="<<sizeof(void*)*8
        <<"\nHardware: "<<(machine.empty()?"NOT RUN":machine)<<"\nMath: "<<(math.empty()?"NOT RUN":math)
        <<"\nMicrobenchmark: "<<(bench.empty()?"NOT RUN":bench)
-       <<"\nSeeds: 1..30; paired train/test streams; raw rows=euler_phase_compare.csv; frozen protocol=EXPERIMENT_PROTOCOL.md\n"
+       <<"\nSeeds: 1001..1030; paired train/test streams; raw rows=euler_phase_compare.csv; frozen protocol=EXPERIMENT_PROTOCOL.md v1.1\n"
        <<"CI: 95% Student t across 30 independent seeds; paired deltas also reported.\n"
        <<"Recall includes evictions; source retrieval accuracy and recall have the same denominator.\n"
        <<"Memory includes keys, permutations, score/evidence LUT, event padding, source/cause/ordered-role tags.\n"

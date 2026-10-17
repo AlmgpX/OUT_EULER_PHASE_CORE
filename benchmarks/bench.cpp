@@ -18,7 +18,7 @@ template<std::size_t N> bool run(std::ostream& csv,std::ostream& json,bool& firs
     bool pass=true;
     std::array<std::vector<double>,4> timings;
     std::array<std::uint64_t,4> allocation_sums{};
-    for(unsigned seed=1;seed<=30;++seed) {
+    for(unsigned seed=first_seed;seed<first_seed+seed_count;++seed) {
         Rng rng{0x42454E4348123400ull^seed};
         std::vector<Code<N>> data(states);
         std::uint64_t expected=0;
@@ -70,7 +70,7 @@ int main(int argc,char** argv) try {
     details.close();
     std::ifstream source(output/"bench_details.json.tmp");
     std::ofstream json(output/"bench.json");
-    json<<"{\"pass\":"<<(pass?"true":"false")<<",\"seeds\":30,\"states_per_seed\":8192,\"rounds\":4,\"groups\":["<<source.rdbuf()<<"]}\n";
+    json<<"{\"pass\":"<<(pass?"true":"false")<<",\"seeds\":30,\"first_seed\":"<<first_seed<<",\"states_per_seed\":8192,\"rounds\":4,\"groups\":["<<source.rdbuf()<<"]}\n";
     source.close(); std::filesystem::remove(output/"bench_details.json.tmp");
     if(!csv || !json) return 2;
     return pass?0:1;

@@ -1,4 +1,17 @@
-# Frozen protocol v1 — 2026-10-18
+# Frozen confirmatory protocol v1.1 — 2026-10-18
+
+Amendment before confirmatory runs: protocol v1's seed 1..30 outputs are retained in
+Git history as exploratory results (ALGEBRA PASS / EMPIRICAL NO-GO). Inspection found
+that the fourth observation codec used the context permutation but did not invoke
+the public directed-role primitive. It now calls directed_bind(q,key,subject_role,
+object_role) per block, followed by the context permutation; decoding calls
+recover_subject. Roles are identity and cyclic-coordinate permutation respectively.
+Thus its effective context key is object_role.encode(key), and it still has the
+required E(q)=P(q+k_effective) form. The two role descriptors' actual sizeof bytes
+are charged only to this method and included in the common maximum budget. This is
+context-key-as-known-object recovery, not recovery of both unknown endpoints.
+Confirmatory seeds are fresh 1001..1030; criteria, generators, loads and all thresholds
+remain unchanged. No parameter tuning on the confirmatory outputs is permitted.
 
 Commit this protocol before running final measurements. No thresholds may be tuned on
 the reported seeds. This is a synthetic finite-state experiment, not evidence of AI,
@@ -13,7 +26,7 @@ ordered subject/object IDs, source IDs and cause/label records are retained by e
 method. A transform is not an authentication mechanism; rejection of wrong context or
 reversed roles uses explicit tags in every method, and the bytes are charged.
 
-Dimensions 4, 16, 64, 256. Thirty independent train/test seed pairs: seeds 1..30,
+Dimensions 4, 16, 64, 256. Thirty independent train/test seed pairs: seeds 1001..1030,
 SplitMix64 domain-separated training, test, key and noise streams. Same stream inputs
 for each method. Loads 16, 64, 256. Eight contexts. Per dimension, the common resident
 memory budget equals a complete store object, 64 events, eight packed keys and eight

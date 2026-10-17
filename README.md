@@ -66,8 +66,9 @@ tests check phase multiplication and similarity with declared tolerance. Tests a
 demonstrate that opposite cancellation differs from no evidence, and that role
 permutations have unavoidable collisions even for unequal inputs.
 
-The comparison's fourth method is a context permutation plus modular binding in a
-store with explicit ordered-role tags. Those tags ensure query-level direction
+The comparison's fourth method calls directed role binding with the context key as
+the known object, followed by the context permutation. It retains explicit ordered-role
+tags. Those tags ensure query-level direction
 distinction for every control; the bare phase code alone cannot guarantee this.
 General `directed_bind/recover_subject/recover_object` operations are independently
 tested in the mathematical suite. Larger dimensions are direct products of the

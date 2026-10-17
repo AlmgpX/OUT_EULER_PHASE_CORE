@@ -4,9 +4,12 @@ cd /d "%~dp0"
 set "VSLANG=1033"
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\begin_run.ps1
 if errorlevel 1 goto failed
-if not defined OUT_EULER_CMAKE set "OUT_EULER_CMAKE=cmake"
-where "%OUT_EULER_CMAKE%" >nul 2>nul
-if errorlevel 1 if exist "E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" set "OUT_EULER_CMAKE=E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+if not defined OUT_EULER_CMAKE for /f "delims=" %%C in ('where cmake 2^>nul') do if not defined OUT_EULER_CMAKE set "OUT_EULER_CMAKE=%%C"
+if not defined OUT_EULER_CMAKE if exist "E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" set "OUT_EULER_CMAKE=E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+if not defined OUT_EULER_CMAKE (
+  echo CMake NOT RUN: install CMake or set OUT_EULER_CMAKE.
+  goto failed
+)
 where cl >nul 2>nul
 if errorlevel 1 (
   if not defined OUT_EULER_VCVARS if exist "E:\OUT_BUILD_TOOLS\VC\Auxiliary\Build\vcvars64.bat" set "OUT_EULER_VCVARS=E:\OUT_BUILD_TOOLS\VC\Auxiliary\Build\vcvars64.bat"
@@ -43,5 +46,6 @@ if errorlevel 1 goto failed
 echo Verification complete. See results\euler_phase_report.txt
 exit /b 0
 :failed
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\partial_report.ps1
 echo Verification FAILED. Uncompleted report stages remain NOT RUN; previous results are archived.
 exit /b 1
