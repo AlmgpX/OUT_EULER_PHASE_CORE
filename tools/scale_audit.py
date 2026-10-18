@@ -50,6 +50,8 @@ def audit(folder):
                 if int(row['tick']) != count:
                     errors.append('noncontiguous tick')
                 alive = int(row['decisions']) + int(row['scheduled_skips'])
+                if count == 0 and alive != int(case['population']):
+                    errors.append('initial real scheduler population differs from requested NPC count')
                 if alive > previous_alive or alive < 0:
                     errors.append('scheduler alive count increased without revival')
                 minimum_alive = min(minimum_alive, alive)
