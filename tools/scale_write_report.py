@@ -1,0 +1,230 @@
+"""Write a reviewable account from completed native evidence; no inferred PASS."""
+import json
+from pathlib import Path
+import sys
+
+from scale_summarize import rows
+
+
+METHODS = ('fiber_stock', 'direct_indexed', 'xor_majority', 'euler_residual8', 'euler_phase4', 'euler_muted')
+LABEL = dict(zip(METHODS, ('Fiber stock', 'Exact compact', 'XOR', 'Euler Residual8', 'Phase4', 'Retrieval off')))
+
+
+def number(value, digits=3):
+    return f'{float(value):.{digits}f}'
+
+
+def table(lines, headers, data):
+    lines += ['| ' + ' | '.join(headers) + ' |', '| ' + ' | '.join('---' for _ in headers) + ' |']
+    lines += ['| ' + ' | '.join(map(str, row)) + ' |' for row in data]
+    lines.append('')
+
+
+def main(folder):
+    plan = rows(folder / 'plan.csv')
+    report = json.loads((folder / 'scale_report.json').read_text(encoding='utf-8'))
+    audit = json.loads((folder / 'evidence_audit.json').read_text(encoding='utf-8'))
+    profile = folder / 'runtime_control'
+    control = json.loads((profile / 'comparison.json').read_text(encoding='utf-8'))
+    if len(plan) != 99 or not all(c['status'] == 'MEASURED' for c in plan):
+        raise RuntimeError('All 99 recorded cases are required for the final report')
+    if report['scale_execution'] != 'MEASURED' or audit['evidence_integrity'] != 'PASS' or control['world_memory_input_decision_identity'] != 'PASS':
+        raise RuntimeError('Native execution, evidence or runtime identity is incomplete')
+    manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8-sig'))
+    binary = json.loads((folder / 'binary.json').read_text(encoding='utf-8-sig'))
+    prof_manifest = json.loads((profile / 'manifest.json').read_text(encoding='utf-8-sig'))
+    data = {c['id']: rows(folder / c['path'] / 'summary.csv')[0] for c in plan}
+    active = {r['id']: r for r in rows(folder / 'evidence_audit.csv')}
+    days = [c for c in plan if c['category'] == 'day']
+    lines = ['# SCALE VALIDATION — фактические результаты', '',
+             'Я отвечаю за границу этого вывода: мы выполнили нативную масштабную проверку, '
+             'а преимущество Euler и качество персонажей оцениваем отдельно. '
+             'Прежний Gate 02 EMPIRICAL NO-GO сохранён без изменения.', '',
+             f'Выполнены **99/99** запланированных случаев: 72 сравнения потоков/повторов, '
+             '18 суточных сценариев и 9 сценариев по трое игровых суток. '
+             f'Отдельно выполнены **{control["cases"]}** повторов без внешнего аудита. '
+             'Это локальные Release x64 измерения OUT FIBER с включённым distance LOD. '
+             'HTML, браузер и GitHub Actions не использовались.', '',
+             'Ложное убеждение может быть желаемым игровым последствием — это авторская цель основателя. '
+             'Поэтому «ложное обвинение» здесь описывает расхождение с физическими событиями, '
+             'а не автоматически плохую механику. Мы разделяем верное воспоминание о ложном '
+             'свидетельстве, ошибку восстановления памяти и последствия решения. '
+             'Само появление таких обвинений не специфично для Euler: они возникают и с точной памятью.', '',
+             '## Что именно проверено', '',
+             '256, 4 096 и 16 384 NPC; настоящие 1/4/8 рабочих потоков и независимый повтор на 4. '
+             'Все 18 групп совпали по миру, памяти, входам, решениям, физическим событиям, '
+             'доставленным свидетельствам и финальным отношениям. Конфликты владения не обнаружены. '
+             'Это эмпирическая проверка этих запусков; ThreadSanitizer — NOT RUN, '
+             'у установленного Windows/MSVC нет его runtime.', '',
+             'Один игровой день — 43 200 тиков, 720 секунд симуляции. В каждом суточном запуске '
+             'есть отметка 36 000 тиков: 10 минут симуляции, 20 игровых часов. '
+             'Трое суток — 129 600 тиков без перескока часов. '
+             'Для воспроизводимости зафиксированы отдельные семена 42001/42002/42003; '
+             'между длительностями это разные сценарные реализации, а не независимые оценки качества.', '',
+             '## Суточная нагрузка и время тика', '',
+             'Время ниже — полное инструментированное время на часах процессора: сценарная доставка + '
+             'нативный шаг. Оно включает внешний оценщик и причинные журналы. '
+             'Это не чистое CPU-время и не обещание FPS готовой игры. '
+             'Фактические активные NPC считаются перед мышлением: решения + пропуски по расписанию. '
+             'Число сущностей постоянно, умершие не оживают.', '']
+    workload = []
+    for c in days:
+        r, a = data[c['id']], active[c['id']]
+        workload.append([r['population'], LABEL[r['backend']], a['final_active_at_think'],
+                         r['decisions'], r['scheduled_skips'],
+                         '/'.join(number(r[k]) for k in ('p50_tick_ms', 'p95_tick_ms', 'p99_tick_ms')),
+                         number(r['max_tick_ms'], 1), r['deadline_16_67_misses'], number(r['wall_seconds'], 1)])
+    table(lines, ['NPC', 'Память', 'Живых в конце*', 'Решений', 'Пропусков расписания',
+                  'p50/p95/p99, мс', 'Макс., мс', '>16,67 мс, тиков', 'Весь запуск, с'], workload)
+    lines += ['*В начале последнего когнитивного шага. Минимум и среднее активных NPC — в `evidence_audit.csv`. '
+              'Длительность всего запуска включает запись внешнего CSV между измеренными тиками.', '',
+              '## Причинные решения и убеждения', '',
+              'Возможность реакции: NPC действительно наблюдал вред своей команде, событие не старше '
+              '300 тиков в текущем окне, враг сейчас не виден, наступил 30-тактовый график запроса. '
+              'Report/Investigate/Flee/Engage считаются реакцией, Routine/Aid — пропуском. '
+              'Это проверка объявленной задачи, не универсальный оптимум поведения. '
+              '«Полезное» требует поддержанного события и смены действия относительно того же состояния без recall. '
+              'Несколько возможностей могут относиться к одному удару.', '']
+    quality = []
+    for c in days:
+        r = data[c['id']]
+        stock = r['backend'] == 'fiber_stock'
+        quality.append([r['population'], LABEL[r['backend']], r['risk_opportunities'],
+                        r['missed_risk_responses'], r['useful_risk_responses'] if not stock else 'N/A',
+                        r['false_matches'] if not stock else 'N/A', r['source_errors'] if not stock else 'N/A',
+                        r['false_accusations'] if not stock else 'N/A',
+                        r['false_reputation_commits'] if not stock else 'N/A', r['wrong_attacks']])
+    table(lines, ['NPC', 'Память', 'Возможностей', 'Пропущено', 'Полезных смен', 'Ошибка факта',
+                  'Ошибка источника', 'Обвинений без физ. опоры', 'Ошибочных commit отношений', 'Удары по своим'], quality)
+    lines += ['У Stock сохранена исходная native history/policy. Его нули в recall-зависимых '
+              'счётчиках структурны: этот путь не выдаёт декодированный факт и обвинение нашего адаптера. '
+              'Поэтому таблица показывает N/A, а не идеальную репутацию. Риск-реакции и реальные удары '
+              'измерены и для Stock. Между разными backend миры расходятся: знаменатели возможностей '
+              'также различаются, простое сравнение числа ошибок не доказывает преимущество.', '',
+              'Retrieval off сохраняет обновление хранилища, транспорт, восприятие, физику, движение '
+              'и планировщик, но запрещает извлечение. Это абляция использования памяти; '
+              'она не удаляет RAM и не обнуляет стоимость записи. После разных действий траектории '
+              'могут расходиться. Дополнительно каждое решение сравнивается с shadow-policy в том же состоянии.', '',
+              'Примеры из исполняемой симуляции:', '']
+    for backend, kind in [('euler_residual8', 'useful_risk_response'), ('euler_muted', 'missed_risk_response'), ('direct_indexed', 'false_accusation')]:
+        case_id = f'day_256_4_{backend}_0'
+        example = next((r for r in rows(folder / 'runs' / case_id / 'decisions.csv') if r['kind'] == kind), None)
+        if example:
+            lines.append(f'- {LABEL[backend]}: NPC {example["npc"]}, тик {example["tick"]}, '
+                         f'{example["actual"]}; действие без recall в том же состоянии '
+                         f'{example["without_memory"]}; событие {example["subject"]} → {example["object"]}; '
+                         f'поддержано восприятием={example["supported_by_perception"]}, '
+                         f'физически={example["physically_supported"]}. Тип: {kind}.')
+    lines += ['', '## Ресурсы и потери информации', '',
+              'Одинаковый лимит эпизодической модели — 4 096 байт/NPC, фактически занятые объёмы '
+              'могут быть меньше. Включены Node, 32 локальные личности, cue, transport, '
+              'общий словарь и таблицы. Одновременно в поиске не более 8 личностей '
+              '(24 кандидата отношения + 8 источника). Полная популяция не перебирается на каждый recall. '
+              'Мир учитывает navigation, Actor/history, Bank, очереди и выделения планировщика; '
+              'общие исходные поля Actor остаются зарезервированы для всех методов. '
+              'Allocator headers и OS stacks отдельно не разложены, но входят в измеренную память процесса.', '']
+    memory = []
+    for c in days:
+        r = data[c['id']]
+        memory.append([r['population'], LABEL[r['backend']], r['dimensions'],
+                       number(int(r['model_bytes']) / int(r['population']), 1), r['shared_dictionary_bytes'],
+                       number(int(r['world_bytes']) / 1048576),
+                       number((int(r['world_bytes']) + int(r['model_bytes'])) / 1048576),
+                       number(int(r['process_peak_working_set']) / 1048576), r['query_new_calls'] + '/' + r['update_new_calls']])
+    table(lines, ['NPC', 'Память', 'D', 'Модель/NPC, Б', 'Общий словарь, Б', 'Мир, MiB',
+                  'Мир+модель, MiB', 'Пик процесса, MiB', 'new запрос/запись'], memory)
+    losses = []
+    for c in days:
+        r = data[c['id']]
+        losses.append([r['population'], LABEL[r['backend']], r['perceived'], r['missed_event_observations'],
+                       r['identity_drops'], r['cue_omissions'], r['candidate_omissions'], r['retrieval_misses'],
+                       r['expired_events'], r['stale_claims'], r['contradictions'], r['relays'], r['native_social_meetings']])
+    table(lines, ['NPC', 'Память', 'Доставлено', 'Пропуск сенсора', 'Отказ личности', 'Потеря cue',
+                  'Нет кандидата', 'Recall miss', 'Истекло', 'Старые сообщения', 'Противоречия', 'Ретрансляции', 'Соц. встречи'], losses)
+    lines += ['Пропуск сенсора посчитан после геометрической проверки, когда расписание не допускает '
+              'наблюдение. Ограниченный spatial scan отдельно считает число срабатываний лимита; '
+              'точное число отброшенных им видимых сущностей — NOT MEASURED. '
+              'Повторные наблюдения личности (`reencounters`) не равны социальным встречам. '
+              'Полные счётчики, число all-tick allocations и таблицы Bank/идентичностей/транспорта '
+              'сохранены в `measurements.csv`; конечные grudge/trust/meetings — в каждом `relationships.csv`.', '',
+              '## Контроль стоимости внешнего аудита', '',
+              '18 повторов короткой нагрузки: тот же seed 42001, 1 800 тиков, 4 потока. '
+              'Во всех совпали мир, память, входы, решения и контрольные счётчики. '
+              'Внешние evidence maps, оценка причинных ошибок и причинные журналы отключены; '
+              'таймеры, ownership checks, shadow-policy и CSV тиков остались. '
+              'Нулевые качественные счётчики этого режима означают NOT MEASURED.', '']
+    profile_rows = []
+    for c in rows(profile / 'plan.csv'):
+        r = rows(profile / c['path'] / 'summary.csv')[0]
+        before = data[c['id']]
+        profile_rows.append([r['population'], LABEL[r['backend']], number(before['p99_tick_ms']),
+                             '/'.join(number(r[k]) for k in ('p50_tick_ms', 'p95_tick_ms', 'p99_tick_ms')),
+                             number(r['max_tick_ms'], 1),
+                             number(1000 * float(r['query_total_ms']) / max(1, int(r['queries']))),
+                             number(1000 * float(r['update_total_ms']) / max(1, int(r['updates']))),
+                             'PASS'])
+    table(lines, ['NPC', 'Память', 'Аудит p99, мс', 'Без аудита p50/p95/p99, мс', 'Макс., мс',
+                  'Средний recall, мкс', 'Средняя payload-запись, мкс', 'Состояния совпали'], profile_rows)
+    lines += ['Средний recall включает выбор ограниченных кандидатов и оба канала. Payload-запись '
+              'измеряет store; доставка, локальные ID и транспорт входят в остальные фазы. '
+              'p50/p95/p99 perception, memory adapter/query, memory store, decision, movement, commit '
+              'и остальных фаз находятся в `timings.csv` каждого запуска. Вложенные actor-фазы — '
+              'суммы elapsed durations по агентам, их нельзя складывать с wall time параллельного тика. '
+              'Распределение задержек самих запросов — `query_histogram.csv` (степенные корзины). '
+              'Распределение работы по потокам и GetThreadTimes CPU totals — `workers.csv`; '
+              'CPU accounting Windows грубый, нули не означают отсутствие работы. '
+              'CPU p50/p95/p99 отдельно от wall latency и неинструментированный production frame — NOT RUN.', '',
+              '## Трое игровых суток', '']
+    extended = []
+    for c in plan:
+        if c['category'] != 'extended':
+            continue
+        r, a = data[c['id']], active[c['id']]
+        extended.append([r['population'], LABEL[r['backend']], r['ticks'], a['final_active_at_think'],
+                         r['decisions'], r['risk_opportunities'], r['missed_risk_responses'],
+                         r['false_accusations'], r['false_reputation_commits'], r['evaluator_evictions'],
+                         number(r['wall_seconds'], 1)])
+    table(lines, ['NPC', 'Память', 'Тиков', 'Живых в конце', 'Решений', 'Возможностей', 'Пропущено',
+                  'Ложных обвинений', 'Ошибочных commit', 'Вытеснений оценщика', 'Время, с'], extended)
+    lines += ['## Границы вывода', '',
+              '- Старый NO-GO сохранён; преимущество фазовой памяти не установлено. '
+              'Один seed на длительность, общий бюджет и реальные миры дают инженерное сравнение, '
+              'не статистическое доказательство лучшего игрового AI.',
+              '- Нынешняя память сбрасывает содержимое и карту личностей каждые 600 тиков: '
+              '10 секунд симуляции / 20 игровых минут. Прогон на трое суток не означает '
+              'воспоминание трёхдневной давности. Grudge/trust может пережить окно как состояние Actor; '
+              'устойчивая личность и обучение достоверности источника не проверены.',
+              '- Ошибки факта/источника — несоответствие доступным положительным свидетельствам. '
+              'Ложное обвинение — решение без физической опоры. Это разные величины. '
+              'Преднамеренное художественное качество слухов и характеров требует отдельной оценки игроком; '
+              'в этой серии оно не было критерием приёмки.',
+              '- Отсутствие ударов по своим, если оно наблюдается, связано в том числе с неизменными '
+              'нативными ограничениями атак; recall не разрешает нападать на невидимую цель.',
+              '- Независимая репликация, активный ragdoll, emergence и универсальный интеллект — NOT RUN/NOT TESTED.', '',
+              '## Воспроизводимость', '',
+              f'- Основной измеренный исходник: `{manifest["source_revision"]}`; '
+              f'бинарный SHA256: `{binary["sha256"]}`.',
+              f'- Runtime control: `{prof_manifest["source_revision"]}`; '
+              f'бинарный SHA256: `{prof_manifest["binary_sha256"]}`.',
+              f'- CPU: {manifest["cpu"]}; ядер {manifest["cores"]}, логических {manifest["logical_processors"]}; '
+              f'ОС: {manifest["os"]} {manifest["os_version"]}.',
+              '- Все старые файлы `results/gate02` сверены по SHA256; ядро Euler/associative memory '
+              'не менялось. Частичные серии прежних исправлений сохранены отдельно и не включены '
+              'в принятые 99 запусков.',
+              '- Исходный OUT FIBER и Unity не изменялись. Копия адаптера, patch и upstream hashes '
+              'позволяют проверить границу изменений.',
+              '- Полный повтор: `VERIFY_EULER_PHASE_SCALE.cmd`; без лимита времени по указанию основателя. '
+              'Не запускать одновременно с другой измеряемой CPU-нагрузкой. '
+              'Runtime control: `tools/scale_profile.ps1 -EvidenceDirectory <папка основной серии>` '
+              'в той же MSVC x64 среде.', '',
+              'Файлы `plan.csv`, `scale_report.json`, `evidence_audit.json`, `determinism.csv`, '
+              '`causal_trace_determinism.csv`, `measurements.csv`, `timings.csv` и журналы каждого '
+              'запуска содержат проверяемые исходные измерения. `.csv.gz` — проверенное без потерь '
+              'сжатие, raw SHA256 записаны в `compressed_evidence.json`.', '']
+    destination = folder / 'SCALE_VALIDATION_RESULTS.md'
+    destination.write_text('\n'.join(lines), encoding='utf-8')
+    print(destination)
+
+
+if __name__ == '__main__':
+    main(Path(sys.argv[1]).resolve())
