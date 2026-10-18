@@ -50,8 +50,11 @@ try {
     $status.perception_isolation='PASS'
     Write-Json 'verification.json' ([ordered]@{gate01_boundary=$true;algebra=$true;superposition=$true;perception_isolation=$true;native_fiber_invariants=$true;negative_controls=$true})
     Run-Native '.\build-gate02\out_gate02_game.exe' @('--run',$results)
+    Run-Native '.\build-gate02\out_gate02_diagnostics.exe' @('--analyze',$results)
+    Run-Native '.\build-gate02\out_gate02_diagnostics.exe' @('--traces',$results)
+    & (Join-Path $PSScriptRoot 'gate02_finalize.ps1')
     $reportPath=Join-Path $results 'gate02_report.json'
-    $report=Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+    $report=Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $report | Add-Member -NotePropertyName verification_completed -NotePropertyValue $true -Force
     $report | Add-Member -NotePropertyName perception_isolation -NotePropertyValue 'PASS' -Force
     Write-Json 'gate02_report.json' $report
@@ -60,7 +63,7 @@ try {
     Write-Output 'Gate 02 complete. See results/gate02/gate02_report.txt'
 } catch {
     $status.failure=$_.Exception.Message
-    $current=Get-Content -LiteralPath (Join-Path $results 'gate02_report.json') -Raw | ConvertFrom-Json
+    $current=Get-Content -LiteralPath (Join-Path $results 'gate02_report.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($current.game_rows) {
         $current | Add-Member -NotePropertyName verification_completed -NotePropertyValue $false -Force
         $current | Add-Member -NotePropertyName failure -NotePropertyValue $status.failure -Force

@@ -36,10 +36,23 @@ direct evidence that memory changes choice, beyond merely changing an input fiel
 
 `results/gate02/gate02_report.txt` and `.json` contain statuses and confidence intervals.
 Raw data: `game_runs.csv`, `frozen_perception.csv`, `capacity.csv`, `capacity_summary.csv`.
-Representative complete decision/perception traces are in `traces/`. Decision traces
+Supplemental `retrieval_metrics.csv` reports seed-level precision, recall, accuracy,
+absent-query false-positive rate, provenance recall and same-state action-change rate.
+Zero denominators are NOT RUN; seed-mean t intervals can extend outside [0,1].
+`collision_summary.csv` separates event-code and role-reversal aliases from retrieval
+interference, with Wilson intervals for the probability of any observed alias per seed.
+Representative complete decision/perception traces are `traces/full_*.csv`. Decision traces
 include all six native action scores, goal, native margin and the action without the
 memory signal. These are deterministic full trajectories for selected preregistered
-seed/scenario/backend combinations, not handpicked favorable moments.
+seed/scenario/backend combinations, not handpicked favorable moments. All nine supplemental
+episodes must match the frozen world/memory/input/decision digests. `decisions.csv` from
+the original timed matrix is sampled; the separate full traces add every decision,
+candidate/confidence/refusal, perception, physical event and per-tick consequence.
+Source is emitted only for accepted recall. These traces are evaluator instrumentation.
+
+Native `step_ms` includes the external evaluator, tracing and shadow-policy computation.
+It is not an uninstrumented production frame-cost measurement. Memory update/query
+timers exclude evaluation and file I/O. Production frame cost and process RSS are NOT RUN.
 
 Calibration uses only development seeds 20001..20006; smoke uses 29001. Confirmation
 uses 30001..30030. Calibration CSV is frozen in Git before confirmatory execution;

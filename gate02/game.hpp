@@ -6,6 +6,7 @@
 #include <chrono>
 #include <fstream>
 #include <memory>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -34,6 +35,9 @@ struct Audit {
     std::uint64_t decisions{},influenced{},action_changes{},rumors{},duplicate_roots{},bloom_drops{},query_new{},update_new{};
     std::array<bool,population> false_believers{},influenced_actors{};
     std::array<bool,population> relay_false_believers{};
+    // External trace instrumentation only. Agent::recall cannot read Audit.
+    std::array<Belief,population> last_belief{};
+    std::array<std::uint32_t,population> belief_tick=[](){std::array<std::uint32_t,population> value{};value.fill(std::numeric_limits<std::uint32_t>::max());return value;}();
     double query_ns{},update_ns{};
     std::vector<double> latency;
     std::ofstream* trace{};

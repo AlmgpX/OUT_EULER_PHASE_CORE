@@ -43,7 +43,7 @@ void Audit::received(unsigned id,const Fact& f,fiber::Vec at,std::uint32_t tick,
     duplicate_roots+=duplicate;
     if(!duplicate)perceived.push_back({id,f,tick,direct,hops});hash_fact(input_hash,f);experiment::hash_value(input_hash,id);experiment::hash_value(input_hash,tick);
     if(stream)stream->push_back({id,tick,false,f,{f.value[Object],f.value[Place],f.value[Time],at,tick}});
-    if(perception_trace)*perception_trace<<seed<<','<<scenario_names[scenario]<<','<<backend_names[static_cast<unsigned>(backend)]<<','<<id<<','<<tick<<','<<f.root<<','<<f.value[0]<<','<<f.value[1]<<','<<f.value[2]<<','<<f.value[3]<<','<<f.value[4]<<','<<f.value[5]<<','<<direct<<','<<f.weight<<','<<hops<<'\n';
+    if(perception_trace)*perception_trace<<seed<<','<<scenario_names[scenario]<<','<<backend_names[static_cast<unsigned>(backend)]<<','<<id<<','<<tick<<','<<f.root<<','<<f.value[0]<<','<<f.value[1]<<','<<f.value[2]<<','<<f.value[3]<<','<<f.value[4]<<','<<f.value[5]<<','<<direct<<','<<f.weight<<','<<hops<<','<<f.tick<<'\n';
 }
 bool Audit::knows(unsigned id,const Fact& f,unsigned channel,std::uint32_t tick) const {
     int support=0;for(const auto& p:perceived)if(p.observer==id&&p.received<=tick&&p.fact.tick/600==tick/600&&same(p.fact,f,channel))support+=p.fact.weight;return support>0;
@@ -123,7 +123,7 @@ void Adapter::adjust(std::size_t id,std::uint32_t tick,fiber::Vec,int contact,fi
     if(backend_==Backend::Stock)return;
     const auto before=new_calls();const auto start=Clock::now();const auto belief=agent.recall(population,scenario_==2,threshold_);
     const double elapsed=std::chrono::duration<double,std::nano>(Clock::now()-start).count();
-    if(audit_){audit_->query_new+=new_calls()-before;audit_->query_ns+=elapsed;audit_->latency.push_back(elapsed);audit_->assess(static_cast<unsigned>(id),agent.cue,belief,tick);}
+    if(audit_){audit_->last_belief[id]=belief;audit_->belief_tick[id]=tick;audit_->query_new+=new_calls()-before;audit_->query_ns+=elapsed;audit_->latency.push_back(elapsed);audit_->assess(static_cast<unsigned>(id),agent.cue,belief,tick);}
     if(!o.visible&&belief.accepted) {
         if(belief.fact.value[Action]==0){const bool changed=o.danger<.58f||o.cue!=1;o.danger=std::max(o.danger,.58f);o.cue=1;o.clue=agent.cue.at;
             if(audit_&&changed&&!audit_->happened(belief.fact,tick)){
