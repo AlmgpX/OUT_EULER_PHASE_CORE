@@ -35,6 +35,7 @@ public:
     static std::uint64_t mix(std::uint64_t) noexcept;
 };
 class Memory {
+    friend struct MemoryAudit; // Read-only Gate 02 diagnostics; no layout or algorithm change.
     const Codec* codec_;
     Backend backend_;
     std::vector<std::uint8_t> data_;

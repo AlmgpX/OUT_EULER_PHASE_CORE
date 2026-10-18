@@ -58,6 +58,7 @@ add_executable(out_gate02_scale gate02/scale.cpp gate02/game.cpp)
 target_include_directories(out_gate02_scale PRIVATE gate02 benchmarks)
 target_link_libraries(out_gate02_scale PRIVATE out_associative_memory gate02_fiber psapi)
 add_test(NAME gate02_scale_identity_bounds COMMAND out_gate02_scale --selftest)
+add_test(NAME gate02_semantic_memory_audit COMMAND out_gate02_scale --audit-selftest)
 
 add_executable(out_gate02_scale_runtime gate02/scale.cpp gate02/game.cpp)
 target_include_directories(out_gate02_scale_runtime PRIVATE gate02 benchmarks)
