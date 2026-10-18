@@ -186,9 +186,10 @@ def main(folder):
                              number(r['max_tick_ms'], 1),
                              number(1000 * float(r['query_total_ms']) / max(1, int(r['queries']))),
                              number(1000 * float(r['update_total_ms']) / max(1, int(r['updates']))),
+                             number(r['process_cpu_ms'], 1),
                              'PASS'])
     table(lines, ['NPC', 'Память', 'Аудит p99, мс', 'Без аудита p50/p95/p99, мс', 'Макс., мс',
-                  'Средний recall, мкс', 'Средняя payload-запись, мкс', 'Состояния совпали'], profile_rows)
+                  'Средний recall, мкс', 'Средняя payload-запись, мкс', 'CPU процесса, мс', 'Состояния совпали'], profile_rows)
     lines += ['Средний recall включает выбор ограниченных кандидатов и оба канала. Payload-запись '
               'измеряет store; доставка, локальные ID и транспорт входят в остальные фазы. '
               'p50/p95/p99 perception, memory adapter/query, memory store, decision, movement, commit '
@@ -197,6 +198,9 @@ def main(folder):
               'Распределение задержек самих запросов — `query_histogram.csv` (степенные корзины). '
               'Распределение работы по потокам и GetThreadTimes CPU totals — `workers.csv`; '
               'CPU accounting Windows грубый, нули не означают отсутствие работы. '
+              'В дополнительных повторах `whole_thread_os_cpu_ms` снимается за весь запуск '
+              'и включает служебную работу потока; worker 0 также выполняет serial commit. '
+              '`process_cpu_ms` измеряет суммарное kernel+user CPU-время процесса. '
               'CPU p50/p95/p99 отдельно от wall latency и неинструментированный production frame — NOT RUN.', '',
               '## Трое игровых суток', '']
     extended = []
@@ -230,6 +234,8 @@ def main(folder):
               f'бинарный SHA256: `{binary["sha256"]}`.',
               f'- Runtime control: `{prof_manifest["source_revision"]}`; '
               f'бинарный SHA256: `{prof_manifest["binary_sha256"]}`.',
+              f'- Дополнение exact risk: `{json.loads((exact / "manifest.json").read_text(encoding="utf-8-sig"))["source_revision"]}`; '
+              'его бинарный hash и граница исправления записаны в `exact_risk_control/manifest.json`.',
               f'- CPU: {manifest["cpu"]}; ядер {manifest["cores"]}, логических {manifest["logical_processors"]}; '
               f'ОС: {manifest["os"]} {manifest["os_version"]}.',
               '- Все старые файлы `results/gate02` сверены по SHA256; ядро Euler/associative memory '

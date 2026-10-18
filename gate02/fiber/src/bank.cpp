@@ -216,6 +216,13 @@ Workers::Workers(unsigned n){
     for(unsigned id=1;id<n;id++)threads_.emplace_back([this,id,n]{size_t seen=0;for(;;){std::unique_lock<std::mutex> lock(mutex_);wake_.wait(lock,[&]{return stop_||epoch_!=seen;});if(stop_)return;seen=epoch_;auto start=count_*id/n,end=count_*(id+1)/n;lock.unlock();auto cpu=threadCpuMs();auto t=std::chrono::steady_clock::now();job_(start,end);cpu_[id]=threadCpuMs()-cpu;elapsed_[id]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();lock.lock();if(--remaining_==0)done_.notify_one();}});
 }
 Workers::~Workers(){{std::lock_guard<std::mutex> lock(mutex_);stop_=true;}wake_.notify_all();for(auto& t:threads_)t.join();}
+std::array<double,32> Workers::cumulativeCpu(){
+    std::array<double,32> result{};result.fill(-1);result[0]=threadCpuMs();
+#ifdef _WIN32
+    for(size_t i=0;i<threads_.size();++i){FILETIME create,exit,kernel,user;if(GetThreadTimes(threads_[i].native_handle(),&create,&exit,&kernel,&user)){ULARGE_INTEGER k{},u{};k.LowPart=kernel.dwLowDateTime;k.HighPart=kernel.dwHighDateTime;u.LowPart=user.dwLowDateTime;u.HighPart=user.dwHighDateTime;result[i+1]=double(k.QuadPart+u.QuadPart)/10000.;}}
+#endif
+    return result;
+}
 void Workers::run(size_t n,const std::function<void(size_t,size_t)>& fn){
     elapsed_.fill(0);cpu_.fill(0);if(threads_.empty()){auto cpu=threadCpuMs();auto t=std::chrono::steady_clock::now();fn(0,n);cpu_[0]=threadCpuMs()-cpu;elapsed_[0]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();return;}
     {std::lock_guard<std::mutex> lock(mutex_);count_=n;job_=fn;remaining_=threads_.size();++epoch_;}wake_.notify_all();auto cpu=threadCpuMs();auto t=std::chrono::steady_clock::now();fn(0,n/(threads_.size()+1));cpu_[0]=threadCpuMs()-cpu;elapsed_[0]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();std::unique_lock<std::mutex> lock(mutex_);done_.wait(lock,[&]{return remaining_==0;});

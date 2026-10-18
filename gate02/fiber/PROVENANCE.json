@@ -7,13 +7,13 @@
     {
       "path": "include/fiber.hpp",
       "upstream_sha256": "0d811f1d5e73184263bbf1b547bc5c7997dbf48c752a426be0790c76379ee0db",
-      "adapted_sha256": "981c7ef2bfd857fad6f5b6b25e848b21f37a01e5af553c479faf6e9365292128",
+      "adapted_sha256": "47debf969d5acbd2b574da3fd1860edc95af59d1b6958e4daf1f02f6cd768ef5",
       "upstream_git_blob": "5c6bb4880f85d443cc91bb33d7823da6ee28f1e2"
     },
     {
       "path": "src/bank.cpp",
       "upstream_sha256": "6ad77e8a728588d398c9b6454e19d701fb4ffd6d4bc8002ed2179b6362f11996",
-      "adapted_sha256": "bd5de75aa49ec4b3b036bbc73ad28ab0b568053bd126772dcd2262a94000fa6a",
+      "adapted_sha256": "c84fe8468c3d93ff4bc734ac4f6d28f835aa13e0c73dc4a5c471e92468db0aca",
       "upstream_git_blob": "d2cbd3de8768a202bfff13436c59f60496da356d"
     },
     {

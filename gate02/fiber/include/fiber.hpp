@@ -110,6 +110,7 @@ public:
     unsigned count() const { return unsigned(threads_.size()+1); }
     const std::array<double,32>& elapsed() const {return elapsed_;}
     const std::array<double,32>& cpu() const {return cpu_;}
+    std::array<double,32> cumulativeCpu(); // whole thread lifetime; worker 0 is caller
     size_t heapBytes()const{return threads_.capacity()*sizeof(std::thread);}
 };
 struct Site { Vec at; const char* name; uint8_t kind; };
@@ -212,6 +213,7 @@ public:
     int nearestActor(Vec,float distance=8) const;
     bool valid() const; uint64_t digest() const; size_t bytes() const;
     unsigned workers() const {return workers_.count();}
+    std::array<double,32> workerCpuTotals(){return workers_.cumulativeCpu();}
     unsigned senseInterval(size_t i) const;
     float hour() const {return float((int64_t(tick%43200)+timeOffset+14400+4320000)%43200)/1800.f;}
 };

@@ -172,6 +172,12 @@ must match. The correction changes only causal evaluation coverage; its timings
 do not replace the primary timings. Both original and corrected causal counts are
 exported separately. The exact history has a native test beyond 128 entries.
 
+Supplemental executables also snapshot whole-thread CPU at run boundaries and
+process kernel+user CPU. These totals avoid losing short work batches between
+coarse GetThreadTimes updates. Worker 0 includes the caller's serial commit and
+driver work. Per-phase CPU batch sums remain recorded but their quantization must
+not be mistaken for zero work. This adds measurement only and no object fields.
+
 The founder subsequently instructed: «Продолжать полный план без лимита».
 This removes our earlier self-assigned 900-second optional budget for all nine
 planned three-day cases. The already-running frozen binary is retained. A serial
