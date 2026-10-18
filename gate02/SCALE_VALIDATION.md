@@ -59,7 +59,8 @@ encounter cohort on a verified walkable patch near the town. That cohort has one
 bandit and eleven villagers, with no prescribed actions. At cycle ticks 90/900, the
 surviving bandit is relocated to the woods/back to the encounter patch: a scripted
 departure/re-encounter circumstance, not a scripted decision or synthetic damage.
-No dead actor is revived. Damage still requires native decision and interaction.
+The encounter is a temporary placement: every actor retains a valid native residence
+and its actual house-bed home/navigation target. No dead actor is revived. Damage still requires native decision and interaction.
 Every 1800 ticks,
 eight actual speakers can make audible claims; 60 ticks later distinct evidence roots
 retract the same relation, and 720 ticks later old claims recirculate. Speakers speak
@@ -146,6 +147,13 @@ A second partial concurrency series is preserved separately: its native-step tim
 excluded external testimony dispatch. Before the full-day runs, measurement-only
 instrumentation was corrected to include complete ticks. No policy, threshold, memory
 window, seed or scenario parameter changed. Both source revisions remain auditable.
+
+A pre-day fixture audit found that the initial temporary encounter anchors had also
+been assigned as home targets without changing residence flow fields. That partial
+series is retained but is not accepted as long-game validation. The fixture correction
+restores canonical bed/home/residence consistency and asserts it at setup. Memory
+parameters, thresholds and seeds remain unchanged; the corrected revision reruns all
+required cases. This is an initialization bug fix, not outcome-based calibration.
 
 ## Recorded results
 

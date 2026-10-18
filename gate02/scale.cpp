@@ -203,7 +203,7 @@ fiber::Vec setup_scenario(fiber::World& world){
     const auto center=world.map.sites[0].at;fiber::Vec base{};bool found=false;
     for(int dy=-36;dy<=36&&!found;dy+=6){base={center.x+60,center.y+float(dy)};bool clear=true;for(unsigned i=0;i<12;++i){const float a=float(i)*6.2831853f/12;const float r=i<2?float(i):10.f;clear &= world.map.clear(base.x+std::cos(a)*r,base.y+std::sin(a)*r);}if(clear)found=true;}
     if(!found)throw std::runtime_error("Native map has no clear encounter cohort placement");
-    for(unsigned i=0;i<12;++i){auto& a=world.actors[i];const float angle=float(i)*6.2831853f/12;const float radius=i<2?float(i):10.f;world.x[i]=base.x+std::cos(angle)*radius;world.y[i]=base.y+std::sin(angle)*radius;world.vx[i]=world.vy[i]=0;a.character=-1;a.team=i==0?1:0;a.role=i==0?fiber::Bandit:fiber::Villager;a.homeAt={world.x[i],world.y[i]};a.goal=a.homeAt;a.hp=100;a.activityUntil=1800;a.life=fiber::Loiter;}
+    for(unsigned i=0;i<12;++i){auto& a=world.actors[i];const float angle=float(i)*6.2831853f/12;const float radius=i<2?float(i):10.f;world.x[i]=base.x+std::cos(angle)*radius;world.y[i]=base.y+std::sin(angle)*radius;world.vx[i]=world.vy[i]=0;a.character=-1;a.team=i==0?1:0;a.role=i==0?fiber::Bandit:fiber::Villager;a.homeAt=world.map.buildings[a.residence].bed;a.goal={world.x[i],world.y[i]};if(!world.map.inside(a.homeAt,a.residence))throw std::runtime_error("Scenario home/residence navigation mismatch");a.hp=100;a.activityUntil=1800;a.life=fiber::Loiter;}
     return base;
 }
 void circumstances(fiber::World& world,fiber::Vec encounter){
