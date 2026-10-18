@@ -157,5 +157,23 @@ required cases. This is an initialization bug fix, not outcome-based calibration
 
 ## Recorded results
 
+The founder subsequently instructed: «Продолжать полный план без лимита».
+This removes our earlier self-assigned 900-second optional budget for all nine
+planned three-day cases. The already-running frozen binary is retained. A serial
+continuation waits for the original runner to exit, checks its binary hash and
+completes any budget-skipped extended cases without overwriting evidence. The
+original manifest remains intact; `extended_budget_override.json` records this
+execution-budget change. New runs default to no extended time limit.
+
+An additional profiling executable disables external evidence maps, risk-history
+assessment and causal-event trace writes. It preserves perception delivery, model
+updates, query, transport, policy, reputation commits, physics and LOD. Its quality
+metrics are unavailable, not zero errors. Before interpreting its timing, compare
+world/memory/input/decision digests against the frozen audited short cases. This
+control still includes stage timers, ownership checks and shadow policy; it is not
+an uninstrumented shipping frame benchmark. The minimum scenario population is
+correctly rejected below 12 because its encounter cohort has 12 members; all frozen
+measurement populations were already at least 256.
+
 NOT RUN until native runs finish. `results/gate02_scale` is separate from the immutable
 `results/gate02`. SCALE completion and the old empirical NO-GO are separate statuses.

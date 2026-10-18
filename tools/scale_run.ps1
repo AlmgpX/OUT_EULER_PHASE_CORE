@@ -1,4 +1,4 @@
-param([int]$ExtendedBudgetSeconds = 900,[string]$OutputDirectory = 'results\gate02_scale')
+param([int]$ExtendedBudgetSeconds = 0,[string]$OutputDirectory = 'results\gate02_scale')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
@@ -35,7 +35,7 @@ try {
     Json-File (Join-Path $output 'binary.json') ([ordered]@{sha256=(Get-FileHash build-gate02/out_gate02_scale.exe -Algorithm SHA256).Hash.ToLower();cmake_cache=[IO.File]::ReadAllText((Join-Path $root 'build-gate02/CMakeCache.txt'))})
     $optional = $null
     foreach($case in $plan) {
-        if($case.category -eq 'extended') {
+        if($case.category -eq 'extended' -and $ExtendedBudgetSeconds -gt 0) {
             if($null -eq $optional) { $optional = [Diagnostics.Stopwatch]::StartNew() }
             $day = $plan | Where-Object { $_.category -eq 'day' -and $_.population -eq $case.population -and $_.backend -eq $case.backend } | Select-Object -First 1
             $measured = Import-Csv -LiteralPath (Join-Path (Join-Path $output $day.path) 'summary.csv') | Select-Object -First 1

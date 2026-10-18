@@ -22,6 +22,11 @@ namespace gate02 {std::uint64_t new_calls(){return allocation::count();}}
 using namespace gate02;
 using Clock=std::chrono::steady_clock;
 namespace {
+#ifdef OUT_SCALE_RUNTIME_ONLY
+constexpr bool external_audit=false;
+#else
+constexpr bool external_audit=true;
+#endif
 constexpr unsigned identity_slots=32, shortlist=8, budget=4096;
 constexpr unsigned ledger_size=128;
 constexpr std::uint16_t no_identity=65535;
@@ -59,7 +64,7 @@ struct Evaluation {
     std::unordered_set<std::uint32_t> roots;
     void advance(std::uint32_t tick){if(epoch!=tick/600){epoch=tick/600;evidence.clear();roots.clear();used=cursor=0;}}
 
-    std::array<Evidence,ledger_size> history{};unsigned used=0,cursor=0;
+    std::array<Evidence,external_audit?ledger_size:0> history{};unsigned used=0,cursor=0;
     std::uint64_t perceived=0,sensor_missed=0,duplicate_roots=0,identity_drops=0,root_drops=0,updates=0,queries=0;
     std::uint64_t accepted=0,correct=0,false_matches=0,source_errors=0,cue_omissions=0,candidate_omissions=0,retrieval_misses=0;
     std::uint64_t decisions=0,changed=0,opportunities=0,missed_response=0,useful=0,false_accusations=0;
@@ -119,9 +124,9 @@ struct ScaleHook final : fiber::MemoryHook {
     void ingest(unsigned i,const fiber::MemoryEvent& e,std::uint32_t tick,unsigned hops,std::uint32_t expires){
         enter(i);auto& n=nodes[i];auto& a=eval[i];n.advance(tick);
         if(e.subject>=population||e.object>=population||e.source>=population||e.action>2||e.tick>tick){++a.identity_drops;leave(i);return;}
-        const bool happened=e.direct||physical.contains(truth_key(e));
-        if(witness_trace&&e.action<2)*witness_trace<<i<<','<<tick<<','<<e.tick<<','<<e.root<<','<<e.subject<<','<<e.action<<','<<e.object<<','<<e.source<<','<<e.direct<<','<<e.polarity<<','<<hops<<','<<happened<<'\n';
-        const auto old_duplicates=a.duplicate_roots;a.remember(e,tick,happened);
+        const bool happened=external_audit&&(e.direct||physical.contains(truth_key(e)));
+        if(external_audit&&witness_trace&&e.action<2)*witness_trace<<i<<','<<tick<<','<<e.tick<<','<<e.root<<','<<e.subject<<','<<e.action<<','<<e.object<<','<<e.source<<','<<e.direct<<','<<e.polarity<<','<<hops<<','<<happened<<'\n';
+        const auto old_duplicates=a.duplicate_roots;if constexpr(external_audit)a.remember(e,tick,happened);else{++a.perceived;hash_value(a.input_hash,e.root);hash_value(a.input_hash,e.subject);hash_value(a.input_hash,e.object);hash_value(a.input_hash,tick);}
         if(e.tick/600!=tick/600){++a.old_claims;leave(i);return;}
         if(e.polarity<0)++a.contradictions;
         const auto old_known=n.known;
@@ -147,7 +152,7 @@ struct ScaleHook final : fiber::MemoryHook {
         }
         begin_ms+=milliseconds(start);begin_allocations+=allocation::count()-before;
     }
-    void truth(const fiber::MemoryEvent& e)override{++physical_actions;if(e.action<2){physical.insert(truth_key(e));if(physical_trace)*physical_trace<<e.tick<<','<<e.root<<','<<e.subject<<','<<e.action<<','<<e.object<<','<<e.at.x<<','<<e.at.y<<'\n';}if(e.action==0&&e.subject<population&&e.object<population&&teams[e.subject]==teams[e.object])++wrong_attacks;}
+    void truth(const fiber::MemoryEvent& e)override{if constexpr(!external_audit)return;++physical_actions;if(e.action<2){physical.insert(truth_key(e));if(physical_trace)*physical_trace<<e.tick<<','<<e.root<<','<<e.subject<<','<<e.action<<','<<e.object<<','<<e.at.x<<','<<e.at.y<<'\n';}if(e.action==0&&e.subject<population&&e.object<population&&teams[e.subject]==teams[e.object])++wrong_attacks;}
     void perceive(size_t i,const fiber::MemoryEvent& e,std::uint32_t tick)override{ingest(static_cast<unsigned>(i),e,tick,0,tick+18);}
     void adjust(size_t i,std::uint32_t tick,fiber::Vec,int contact,fiber::Observation& o)override{
         enter(static_cast<unsigned>(i));auto& n=nodes[i];auto& a=eval[i];n.advance(tick);n.contact=contact;n.contact_tick=tick;a.opportunity=false;
@@ -155,13 +160,13 @@ struct ScaleHook final : fiber::MemoryHook {
         if((tick+i)%30){leave(static_cast<unsigned>(i));return;}
         // A risk opportunity is independent of the policy's chosen query cue.
         // Otherwise lost/overwritten cues would silently erase quality failures.
-        for(unsigned k=0;k<a.used;++k){const auto& e=a.history[k];if(e.physical&&e.event.action==0&&e.event.object<population&&teams[e.event.object]==teams[i]&&e.event.tick<=tick&&tick-e.event.tick<=300&&e.event.tick/600==tick/600&&a.support(e.event,tick,true)>0&&!o.visible){a.opportunity=true;a.risk=e.event;break;}}
+        if constexpr(external_audit)for(unsigned k=0;k<a.used;++k){const auto& e=a.history[k];if(e.physical&&e.event.action==0&&e.event.object<population&&teams[e.event.object]==teams[i]&&e.event.tick<=tick&&tick-e.event.tick<=300&&e.event.tick/600==tick/600&&a.support(e.event,tick,true)>0&&!o.visible){a.opportunity=true;a.risk=e.event;break;}}
         if(n.agent.cue.object==no_identity||tick-n.agent.cue.tick>600){a.cue_omissions+=a.opportunity;leave(static_cast<unsigned>(i));return;}
         const auto start=Clock::now();const auto allocations=allocation::count();const auto b=n.recall(threshold);
         const double elapsed=milliseconds(start);a.query_ms+=elapsed;a.query_allocations+=allocation::count()-allocations;++a.queries;
         const auto ns=std::max(1.,elapsed*1e6);const auto bin=std::min(31u,static_cast<unsigned>(std::log2(ns)));++a.query_hist[bin];a.last=b;a.queried_tick=tick;
         a.last_supported=a.last_physical=false;
-        if(b.accepted){++a.accepted;const auto decoded=n.decode(b.fact);a.last_supported=a.support(decoded,tick)>0;a.last_physical=a.support(decoded,tick,true)>0;a.correct+=a.last_supported;a.false_matches+=!a.last_supported;
+        a.accepted+=b.accepted;if constexpr(external_audit)if(b.accepted){const auto decoded=n.decode(b.fact);a.last_supported=a.support(decoded,tick)>0;a.last_physical=a.support(decoded,tick,true)>0;a.correct+=a.last_supported;a.false_matches+=!a.last_supported;
             a.source_errors+=a.support(decoded,tick,false,true)<=0;
         }
         const auto object=n.identities[n.agent.cue.object].id;
@@ -172,10 +177,11 @@ struct ScaleHook final : fiber::MemoryHook {
         if(backend!=Backend::Muted&&backend!=Backend::Stock&&b.accepted){o.recalledSubject=n.identities[b.fact.value[Subject]].id;o.recalledAction=b.fact.value[Action];if(!o.visible){if(b.fact.value[Action]==0){o.danger=std::max(o.danger,.58f);o.cue=1;o.clue=n.agent.cue.at;}else if(b.fact.value[Action]==1){if(o.ally>=0){o.aid=std::max(o.aid,.6f);o.cue=3;}else{o.cue=1;o.danger=std::max(o.danger,.15f);o.clue=n.agent.cue.at;}}}}
         leave(static_cast<unsigned>(i));
     }
-    void reputation(size_t i,size_t,std::uint32_t tick)override{auto& a=eval[i];++a.reputation_commits;a.false_reputation_commits+=a.queried_tick!=tick||!a.last_physical;}
+    void reputation(size_t i,size_t,std::uint32_t tick)override{if constexpr(!external_audit)return;auto& a=eval[i];++a.reputation_commits;a.false_reputation_commits+=a.queried_tick!=tick||!a.last_physical;}
     void decided(size_t i,std::uint32_t tick,fiber::Vec,const fiber::Observation& raw,const fiber::Observation& used,const fiber::Decision& d,fiber::Vec goal)override{
         enter(static_cast<unsigned>(i));auto& a=eval[i];++a.decisions;a.changed+=d.action!=d.without_memory;
         hash_value(a.decision_hash,tick);hash_value(a.decision_hash,d.action);hash_value(a.decision_hash,static_cast<std::uint64_t>(std::llround(goal.x*1000)));hash_value(a.decision_hash,static_cast<std::uint64_t>(std::llround(goal.y*1000)));
+        if constexpr(!external_audit){leave(static_cast<unsigned>(i));return;}
         const bool responded=d.action==fiber::Investigate||d.action==fiber::Report||d.action==fiber::Flee||d.action==fiber::Engage;
         a.opportunities+=a.opportunity;a.missed_response+=a.opportunity&&!responded;
         const bool recalled=a.queried_tick==tick&&a.last.accepted;
@@ -218,7 +224,7 @@ void circumstances(fiber::World& world,fiber::Vec encounter){
     }
 }
 int run(unsigned population,unsigned workers,unsigned ticks,Backend backend,const std::filesystem::path& output,unsigned seed){
-    if(population<1||population>16384||!ticks)throw std::invalid_argument("Invalid SCALE population/ticks");
+    if(population<12||population>16384||!ticks)throw std::invalid_argument("SCALE scenario requires 12..16384 NPCs and positive ticks");
     if(workers!=1&&workers!=4&&workers!=8)throw std::invalid_argument("Use 1,4,8 actual native workers");
     if(std::filesystem::exists(output/"summary.csv"))throw std::runtime_error("Refuse to replace previous SCALE result");
     std::filesystem::create_directories(output);
@@ -259,8 +265,8 @@ int run(unsigned population,unsigned workers,unsigned ticks,Backend backend,cons
     std::ofstream relationships(output/"relationships.csv");relationships<<"npc,partner,grudge,bond_slot,peer,trust,meetings\n";
     for(unsigned i=0;i<population;++i){const auto& a=world->actors[i];for(unsigned j=0;j<a.bonds.size();++j){const auto& b=a.bonds[j];if(b.peer>=0)relationships<<i<<','<<a.partner<<','<<a.grudge<<','<<j<<','<<b.peer<<','<<b.trust<<','<<b.meetings<<'\n';}}
     std::ofstream csv(output/"summary.csv");csv<<std::setprecision(17);
-    csv<<"population,workers,ticks,seed,backend,dimensions,simulated_seconds,game_days,wall_seconds,valid,ownership_conflicts,world_digest,memory_digest,input_hash,decision_hash,world_bytes,model_bytes,shared_dictionary_bytes,evaluator_bytes_estimate,process_working_set,process_private_bytes,decisions,scheduled_skips,perceived,missed_event_observations,probes,capped_scans,hits,heals,queries,updates,accepted,correct,false_matches,source_errors,cue_omissions,candidate_omissions,retrieval_misses,action_changes,risk_opportunities,missed_risk_responses,useful_risk_responses,false_accusations,wrong_attacks,expired_events,stale_claims,contradictions,relays,reencounters,identity_drops,root_filter_drops,evaluator_evictions,query_new_calls,update_new_calls,tick_new_calls,query_total_ms,update_total_ms,p50_tick_ms,p95_tick_ms,p99_tick_ms,reputation_commits,false_reputation_commits,max_tick_ms,deadline_16_67_misses,process_peak_working_set,identity_table_bytes,transport_bytes,bank_table_bytes,direct_slots_per_agent,native_social_meetings\n";
-    csv<<population<<','<<workers<<','<<ticks<<','<<seed<<','<<backend_names[static_cast<unsigned>(backend)]<<','<<hook.dimensions<<','<<ticks/60.<<','<<ticks/43200.<<','<<total_seconds<<','<<valid<<','<<hook.ownership_conflicts.load()<<','<<world->digest()<<','<<hook.digest()<<','<<hash_inputs(hook,false)<<','<<hash_inputs(hook,true)<<','<<world->bytes()<<','<<hook.bytes()<<','<<hook.codec.bytes()<<','<<hook.evaluation_bytes()<<','<<process.WorkingSetSize<<','<<process.PrivateUsage<<','<<decisions<<','<<skipped<<','<<sum.perceived<<','<<sum.sensor_missed<<','<<probes<<','<<capped<<','<<hits<<','<<heals<<','<<sum.queries<<','<<sum.updates<<','<<sum.accepted<<','<<sum.correct<<','<<sum.false_matches<<','<<sum.source_errors<<','<<sum.cue_omissions<<','<<sum.candidate_omissions<<','<<sum.retrieval_misses<<','<<sum.changed<<','<<sum.opportunities<<','<<sum.missed_response<<','<<sum.useful<<','<<sum.false_accusations<<','<<hook.wrong_attacks<<','<<sum.expired<<','<<sum.old_claims<<','<<sum.contradictions<<','<<sum.relays<<','<<sum.reencounters<<','<<sum.identity_drops<<','<<sum.root_drops<<','<<sum.ledger_evictions<<','<<sum.query_allocations<<','<<sum.update_allocations<<','<<allocations<<','<<sum.query_ms<<','<<sum.update_ms<<','<<quantile(times[0],.5)<<','<<quantile(times[0],.95)<<','<<quantile(times[0],.99)<<','<<sum.reputation_commits<<','<<sum.false_reputation_commits<<','<<*std::max_element(times[0].begin(),times[0].end())<<','<<std::count_if(times[0].begin(),times[0].end(),[](double ms){return ms>1000./60;})<<','<<process.PeakWorkingSetSize<<','<<population*identity_slots*sizeof(Identity)<<','<<population*2*sizeof(Transit)<<','<<world->bank.bytes()<<','<<hook.nodes[0].agent.memory.event_slots()<<','<<socials<<'\n';
+    csv<<"population,workers,ticks,seed,backend,dimensions,simulated_seconds,game_days,wall_seconds,valid,ownership_conflicts,world_digest,memory_digest,input_hash,decision_hash,world_bytes,model_bytes,shared_dictionary_bytes,evaluator_bytes_estimate,process_working_set,process_private_bytes,decisions,scheduled_skips,perceived,missed_event_observations,probes,capped_scans,hits,heals,queries,updates,accepted,correct,false_matches,source_errors,cue_omissions,candidate_omissions,retrieval_misses,action_changes,risk_opportunities,missed_risk_responses,useful_risk_responses,false_accusations,wrong_attacks,expired_events,stale_claims,contradictions,relays,reencounters,identity_drops,root_filter_drops,evaluator_evictions,query_new_calls,update_new_calls,tick_new_calls,query_total_ms,update_total_ms,p50_tick_ms,p95_tick_ms,p99_tick_ms,reputation_commits,false_reputation_commits,max_tick_ms,deadline_16_67_misses,process_peak_working_set,identity_table_bytes,transport_bytes,bank_table_bytes,direct_slots_per_agent,native_social_meetings,external_audit_enabled\n";
+    csv<<population<<','<<workers<<','<<ticks<<','<<seed<<','<<backend_names[static_cast<unsigned>(backend)]<<','<<hook.dimensions<<','<<ticks/60.<<','<<ticks/43200.<<','<<total_seconds<<','<<valid<<','<<hook.ownership_conflicts.load()<<','<<world->digest()<<','<<hook.digest()<<','<<hash_inputs(hook,false)<<','<<hash_inputs(hook,true)<<','<<world->bytes()<<','<<hook.bytes()<<','<<hook.codec.bytes()<<','<<hook.evaluation_bytes()<<','<<process.WorkingSetSize<<','<<process.PrivateUsage<<','<<decisions<<','<<skipped<<','<<sum.perceived<<','<<sum.sensor_missed<<','<<probes<<','<<capped<<','<<hits<<','<<heals<<','<<sum.queries<<','<<sum.updates<<','<<sum.accepted<<','<<sum.correct<<','<<sum.false_matches<<','<<sum.source_errors<<','<<sum.cue_omissions<<','<<sum.candidate_omissions<<','<<sum.retrieval_misses<<','<<sum.changed<<','<<sum.opportunities<<','<<sum.missed_response<<','<<sum.useful<<','<<sum.false_accusations<<','<<hook.wrong_attacks<<','<<sum.expired<<','<<sum.old_claims<<','<<sum.contradictions<<','<<sum.relays<<','<<sum.reencounters<<','<<sum.identity_drops<<','<<sum.root_drops<<','<<sum.ledger_evictions<<','<<sum.query_allocations<<','<<sum.update_allocations<<','<<allocations<<','<<sum.query_ms<<','<<sum.update_ms<<','<<quantile(times[0],.5)<<','<<quantile(times[0],.95)<<','<<quantile(times[0],.99)<<','<<sum.reputation_commits<<','<<sum.false_reputation_commits<<','<<*std::max_element(times[0].begin(),times[0].end())<<','<<std::count_if(times[0].begin(),times[0].end(),[](double ms){return ms>1000./60;})<<','<<process.PeakWorkingSetSize<<','<<population*identity_slots*sizeof(Identity)<<','<<population*2*sizeof(Transit)<<','<<world->bank.bytes()<<','<<hook.nodes[0].agent.memory.event_slots()<<','<<socials<<','<<external_audit<<'\n';
     if(!csv||!trace||!loads||!timing||!examples||!checkpoints)throw std::runtime_error("Failed to write SCALE evidence");
     std::cout<<"SCALE COMPLETED valid="<<valid<<" elapsed_s="<<total_seconds<<'\n';return valid?0:1;
 }

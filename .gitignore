@@ -2,6 +2,7 @@
 /results/*.tmp
 /results/history/
 /build-gate02/
+/build-scale-runtime/
 /results/gate02/history/
 /results/gate02_development/
 
