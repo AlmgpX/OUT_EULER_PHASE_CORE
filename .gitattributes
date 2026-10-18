@@ -1,2 +1,4 @@
 gate02/fiber/ADAPTER.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
 results/gate02_scale*/** -text whitespace=cr-at-eol
+gate03/inputs/** -text whitespace=cr-at-eol
+results/gate03*/** -text whitespace=cr-at-eol

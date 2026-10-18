@@ -6,6 +6,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(CMAKE_SIZEOF_VOID_P LESS 8)
   message(FATAL_ERROR "Use an x64 compiler")
 endif()
+
 add_library(out_euler_phase src/euler_phase.cpp)
 target_include_directories(out_euler_phase PUBLIC include)
 if(MSVC)
@@ -71,3 +72,15 @@ target_compile_definitions(out_gate02_scale_exact_audit PRIVATE OUT_SCALE_EXACT_
 target_link_libraries(out_gate02_scale_exact_audit PRIVATE out_associative_memory gate02_fiber psapi)
 add_test(NAME gate02_exact_risk_history COMMAND out_gate02_scale_exact_audit --selftest)
 endif()
+
+# Gate 03 is isolated from frozen Gate 01/02 arithmetic and measurements.
+add_executable(out_gate03_ab gate03/ab.cpp)
+target_include_directories(out_gate03_ab PRIVATE gate03)
+target_link_libraries(out_gate03_ab PRIVATE out_euler_phase gate02_fiber)
+add_test(NAME gate03_exact_and_dimensions COMMAND out_gate03_ab --verify ${CMAKE_CURRENT_BINARY_DIR}/gate03_test)
+add_test(NAME gate03_reject_phase_mutant COMMAND out_gate03_ab --verify ${CMAKE_CURRENT_BINARY_DIR}/gate03_mutant --mutate)
+set_tests_properties(gate03_reject_phase_mutant PROPERTIES WILL_FAIL TRUE)
+add_executable(out_gate03_memory gate03/c.cpp)
+target_include_directories(out_gate03_memory PRIVATE gate03 benchmarks)
+target_link_libraries(out_gate03_memory PRIVATE gate02_fiber)
+add_test(NAME gate03_memory_states COMMAND out_gate03_memory ${CMAKE_CURRENT_BINARY_DIR}/gate03_memory_test --tests-only)

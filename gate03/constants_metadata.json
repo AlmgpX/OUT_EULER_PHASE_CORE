@@ -1,0 +1,16 @@
+{
+  "source": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+  "adjustment": "CODATA 2022",
+  "retrieved_date": "2026-10-18",
+  "runtime_use": false,
+  "warning": "Decimal reference metadata, separate from exact symbolic definitions; uncertainties are not erased by normalized units. No uncertainty propagation implemented.",
+  "constants": [
+    {"symbol":"h","definition_SI":"6.62607015e-34 J s","standard_uncertainty":"0","status":"SI defining constant"},
+    {"symbol":"c","definition_SI":"299792458 m s^-1","standard_uncertainty":"0","status":"SI defining constant"},
+    {"symbol":"kB","definition_SI":"1.380649e-23 J K^-1","standard_uncertainty":"0","status":"SI defining constant"},
+    {"symbol":"hbar","symbolic_definition":"h/(2*pi)","status":"exact derived SI definition; no finite decimal substituted"},
+    {"symbol":"G","value_SI":"6.67430e-11 m^3 kg^-1 s^-2","standard_uncertainty_SI":"0.00015e-11 m^3 kg^-1 s^-2","status":"measured"},
+    {"symbol":"epsilon0","value_SI":"8.8541878188e-12 F m^-1","standard_uncertainty_SI":"0.0000000014e-12 F m^-1","status":"measured derived quantity; not exact after SI redefinition"},
+    {"symbol":"hbar_eff","status":"application action scale; no physical value or quantum claim"}
+  ]
+}
