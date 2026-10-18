@@ -114,7 +114,9 @@ not an oracle for the globally optimal action.
 Useful recall requires physically supported harm, a risk-response opportunity and an
 actual action change toward a response. False accusations are harm-based Report or
 Investigate decisions driven by recalled danger without physical support; false
-reputation commits additionally count actual erroneous grudge/trust changes. Wrong
+reputation commits count erroneous calls through the grudge/trust commit path;
+an already-clamped trust value may not change on another call. These are not unique
+changed relationships. Wrong
 attacks count committed same-team damage, separately from false accusations. We retain
 raw wrong/missed cases; no change of behavior is labelled an advantage.
 
