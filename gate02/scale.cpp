@@ -116,6 +116,7 @@ struct ScaleHook final : fiber::MemoryHook {
         if(bytes()>std::size_t(n)*budget)throw std::runtime_error("Actual capacities exceed equal memory cap");
     }
     bool parallelSafe()const override{return true;}
+    bool auditMissedSensors()const override{return external_audit;}
     void enter(unsigned i){if(ownership[i].exchange(1,std::memory_order_acq_rel))++ownership_conflicts;}
     void leave(unsigned i){ownership[i].store(0,std::memory_order_release);}
     std::size_t bytes()const{std::size_t b=sizeof(*this)+codec.bytes()+320+nodes.capacity()*sizeof(Node)+snapshot.capacity()*sizeof(Transit);for(const auto& n:nodes)b+=n.agent.memory.bytes()-sizeof(Memory);return b;}

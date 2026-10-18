@@ -170,7 +170,11 @@ assessment and causal-event trace writes. It preserves perception delivery, mode
 updates, query, transport, policy, reputation commits, physics and LOD. Its quality
 metrics are unavailable, not zero errors. Before interpreting its timing, compare
 world/memory/input/decision digests against the frozen audited short cases. This
-control still includes stage timers, ownership checks and shadow policy; it is not
+For this control only, off-cadence sensors are rejected before geometry/LOS rather
+than after it. These predicates commute for delivered observations; digest checks
+must confirm identical game inputs and state. Exact missed-observation counts are
+NOT MEASURED in this control. Full audited runs retain geometry-first counting.
+The control still includes stage timers, ownership checks and shadow policy; it is not
 an uninstrumented shipping frame benchmark. The minimum scenario population is
 correctly rejected below 12 because its encounter cohort has 12 members; all frozen
 measurement populations were already at least 256.

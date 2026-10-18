@@ -7,7 +7,7 @@
     {
       "path": "include/fiber.hpp",
       "upstream_sha256": "0d811f1d5e73184263bbf1b547bc5c7997dbf48c752a426be0790c76379ee0db",
-      "adapted_sha256": "0b1deb73e6d0a3cf25245ec1626b250858b4a8afad8db8e0733a3c1ef909eb01",
+      "adapted_sha256": "981c7ef2bfd857fad6f5b6b25e848b21f37a01e5af553c479faf6e9365292128",
       "upstream_git_blob": "5c6bb4880f85d443cc91bb33d7823da6ee28f1e2"
     },
     {
@@ -19,7 +19,7 @@
     {
       "path": "src/world.cpp",
       "upstream_sha256": "5f4e1dd9d629549b247728866916b46836f60495080d9967eee3e301bb56e67e",
-      "adapted_sha256": "ed4d3d64fa0f957b618d565c49f24df101da400141a26cc8fa6f77e7dab9b2dd",
+      "adapted_sha256": "3f48ca9e9b05e615043e8facc7b9089d0f5981443f113dc845c6ba297dcd63a4",
       "upstream_git_blob": "e02233073ab86131a8e9e20d953dff88e789efcf"
     },
     {

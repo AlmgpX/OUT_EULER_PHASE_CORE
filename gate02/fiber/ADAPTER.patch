@@ -1,8 +1,8 @@
 diff --git a/OUT_FIBER/include/fiber.hpp b/OUT_FIBER/include/fiber.hpp
-index 5c6bb48..dcf7fc9 100644
+index 5c6bb48..8d6c28a 100644
 --- a/OUT_FIBER/include/fiber.hpp
 +++ b/OUT_FIBER/include/fiber.hpp
-@@ -33,6 +33,21 @@ struct Observation {
+@@ -33,6 +33,24 @@ struct Observation {
      float danger=0, need=0, health=1, aid=0, social=0, distance=1000;
      uint8_t cue=0; bool visible=false, blockedShot=false, critical=false;
      int enemy=-1, ally=-1; Vec clue{};
@@ -15,6 +15,9 @@ index 5c6bb48..dcf7fc9 100644
 +    virtual ~MemoryHook()=default;
 +    virtual void begin(uint32_t tick)=0;
 +    virtual bool parallelSafe() const {return false;}
++    // Runtime profiling may skip geometry for observers whose sensor is asleep.
++    // The full audit checks geometry first to count actual missed observations.
++    virtual bool auditMissedSensors() const {return true;}
 +    virtual bool accepts(size_t, uint32_t, unsigned) {return true;}
 +    virtual void reputation(size_t,size_t,uint32_t) {}
 +    virtual void truth(const MemoryEvent&) {} // evaluator only; never passed into Agent
@@ -24,7 +27,7 @@ index 5c6bb48..dcf7fc9 100644
  };
  // Compact policy memory, separate from physical state and long-lived social context.
  struct Mind {
-@@ -45,7 +60,7 @@ struct Mind {
+@@ -45,7 +63,7 @@ struct Mind {
      uint8_t focus=0;
  };
  static_assert(sizeof(Mind)<=64,"Policy memory budget exceeded");
@@ -33,7 +36,7 @@ index 5c6bb48..dcf7fc9 100644
  struct Branch {
      uint16_t prototype=0, support=0;
      std::array<uint16_t,4> cues{};
-@@ -84,11 +99,15 @@ class Workers {
+@@ -84,11 +102,15 @@ class Workers {
      std::mutex mutex_; std::condition_variable wake_,done_;
      std::function<void(size_t,size_t)> job_;
      size_t count_=0,epoch_=0,remaining_=0; bool stop_=false;
@@ -49,7 +52,7 @@ index 5c6bb48..dcf7fc9 100644
  };
  struct Site { Vec at; const char* name; uint8_t kind; };
  struct Building {int x=0,y=0,w=12,h=9,zone=0;Vec door{},bed{};int navX=0,navY=0;std::vector<uint16_t> flow;};
-@@ -132,6 +151,8 @@ struct Input { float x=0,y=0; bool sprint=false,sneak=false; };
+@@ -132,6 +154,8 @@ struct Input { float x=0,y=0; bool sprint=false,sneak=false; };
  struct Event { Vec at; uint32_t id=0,until=0; float strength=0; bool crime=false,reported=false; };
  struct Metrics {
      double gridMs=0,thinkMs=0,moveMs=0,commitMs=0,totalMs=0;
@@ -58,7 +61,7 @@ index 5c6bb48..dcf7fc9 100644
      uint64_t decisions=0,ambiguous=0,safetyBlocks=0,held=0,switches=0,probes=0,capped=0;
      uint64_t collisions=0,hits=0,heals=0,rumors=0,arrivals=0;
      uint64_t nearActors=0,midActors=0,farActors=0,sleepers=0,socials=0;
-@@ -149,13 +170,18 @@ class World {
+@@ -149,13 +173,18 @@ class World {
      std::vector<uint32_t> order_,cursor_;
      std::vector<float> nextX_,nextY_,fearBefore_;
      std::vector<uint32_t> rumorBefore_;
@@ -78,7 +81,7 @@ index 5c6bb48..dcf7fc9 100644
      std::vector<float> x,y,vx,vy;
      std::vector<Actor> actors;
      Player player; Input input; Metrics metrics;
-@@ -170,6 +196,8 @@ public:
+@@ -170,6 +199,8 @@ public:
      bool fullAI=false,lodEnabled=true; float wanted=0;int32_t timeOffset=0;
      explicit World(size_t population=1024,uint32_t seed=41917,unsigned workers=1);
      void step(); void signal(Vec,float strength=1,bool crime=false);
@@ -87,7 +90,7 @@ index 5c6bb48..dcf7fc9 100644
      std::string interact(); std::string attack(); std::string consume(bool water);
      std::string rest(); std::string talk(int);
      void choose(int);void openConversation(int);int itemCount(Item)const;bool take(Item,int=1);void give(Item,int=1);
-@@ -181,6 +209,7 @@ public:
+@@ -181,6 +212,7 @@ public:
      int nearestActor(Vec,float distance=8) const;
      bool valid() const; uint64_t digest() const; size_t bytes() const;
      unsigned workers() const {return workers_.count();}
@@ -153,7 +156,7 @@ index d2cbd3d..d5d5669 100644
  }
  }
 diff --git a/OUT_FIBER/src/world.cpp b/OUT_FIBER/src/world.cpp
-index e022330..52769bc 100644
+index e022330..f0967da 100644
 --- a/OUT_FIBER/src/world.cpp
 +++ b/OUT_FIBER/src/world.cpp
 @@ -130,8 +130,9 @@ void World::think(size_t begin,size_t end){
@@ -243,7 +246,7 @@ index e022330..52769bc 100644
          metrics.socials+=m.socials;if(actors[i].hp>0){if(actors[i].lod==0)metrics.nearActors++;else if(actors[i].lod==1)metrics.midActors++;else metrics.farActors++;if(actors[i].life==Sleep&&std::abs(x[i]-actors[i].homeAt.x)+std::abs(y[i]-actors[i].homeAt.y)<2)metrics.sleepers++;}
          if(actors[i].role==Guard&&actors[i].mind.eventId)for(auto& event:events)if(event.id==actors[i].mind.eventId&&event.crime&&!event.reported){event.reported=true;wanted=std::min(100.f,wanted+15);}
      }
-@@ -259,6 +285,32 @@ void World::step(){
+@@ -259,6 +285,33 @@ void World::step(){
      }
      updateEffects();if(tick%60==0)updateSandbox(1.f/30);wanted=std::max(0.f,wanted-.002f*Dt);tick++;metrics.commitMs=ms(start);metrics.totalMs=ms(total);
  }
@@ -254,7 +257,8 @@ index e022330..52769bc 100644
 +    return fullAI?1:sleeping?120:lod==0?6:lod==1?30:240;
 +}
 +void World::witnesses(Vec at,float radius,bool line,const std::function<void(size_t)>& emit){
-+    auto visit=[&](size_t i){if(actors[i].hp>0&&std::hypot(x[i]-at.x,y[i]-at.y)<=radius&&(!line||map.line({x[i],y[i]},at))&&memoryHook->accepts(i,tick,senseInterval(i)))emit(i);};
++    const bool auditMisses=memoryHook->auditMissedSensors();
++    auto visit=[&](size_t i){if(!auditMisses&&(tick+i)%senseInterval(i))return;if(actors[i].hp>0&&std::hypot(x[i]-at.x,y[i]-at.y)<=radius&&(!line||map.line({x[i],y[i]},at))&&memoryHook->accepts(i,tick,senseInterval(i)))emit(i);};
 +    if(!scaleInstrumentation){for(size_t i=0;i<actors.size();++i)visit(i);return;}
 +    const int minX=std::max(0,int((at.x-radius)/8)),maxX=std::min(GridW-1,int((at.x+radius)/8));
 +    const int minY=std::max(0,int((at.y-radius)/8)),maxY=std::min(GridH-1,int((at.y+radius)/8));
@@ -276,7 +280,7 @@ index e022330..52769bc 100644
  void World::signal(Vec at,float strength,bool crime){auto& e=events[nextEvent%events.size()];e={at,nextEvent++,tick+360,clamp(strength,.1f,3),crime,false};}
  int World::nearestActor(Vec p,float distance)const{int best=-1;float d=distance*distance;for(size_t i=0;i<actors.size();i++)if(actors[i].hp>0){float dx=x[i]-p.x,dy=y[i]-p.y,q=dx*dx+dy*dy;if(q<d){d=q;best=int(i);}}return best;}
  bool World::valid()const{if(!std::isfinite(player.hp)||!map.clear(player.at.x,player.at.y))return false;for(size_t i=0;i<x.size();i++)if(!std::isfinite(x[i])||!std::isfinite(y[i])||!std::isfinite(vx[i])||!std::isfinite(vy[i])||!std::isfinite(actors[i].hp)||!map.clear(x[i],y[i]))return false;return true;}
-@@ -277,5 +329,5 @@ uint64_t World::digest()const{
+@@ -277,5 +330,5 @@ uint64_t World::digest()const{
      for(auto& p:projects){number(p.at.x);number(p.at.y);number(p.growth);add(p.kind);add(p.active);add(p.watered);}for(auto n:stockpile)add(uint32_t(n));
      number(player.hp);number(player.at.x);number(player.at.y);number(player.stamina);number(player.hunger);number(player.thirst);number(player.warmth);number(player.cooldown);add(player.food);add(player.water);add(player.gold);add(player.herbs);add(player.quest);add(player.sneaking);for(auto n:player.bag)add(uint32_t(n));for(auto n:player.quests)add(n);for(auto n:player.reputation)add(uint32_t(n));add(player.renown);return h;
  }

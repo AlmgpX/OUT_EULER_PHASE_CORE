@@ -42,6 +42,9 @@ struct MemoryHook {
     virtual ~MemoryHook()=default;
     virtual void begin(uint32_t tick)=0;
     virtual bool parallelSafe() const {return false;}
+    // Runtime profiling may skip geometry for observers whose sensor is asleep.
+    // The full audit checks geometry first to count actual missed observations.
+    virtual bool auditMissedSensors() const {return true;}
     virtual bool accepts(size_t, uint32_t, unsigned) {return true;}
     virtual void reputation(size_t,size_t,uint32_t) {}
     virtual void truth(const MemoryEvent&) {} // evaluator only; never passed into Agent

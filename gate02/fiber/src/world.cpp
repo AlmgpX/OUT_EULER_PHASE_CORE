@@ -292,7 +292,8 @@ unsigned World::senseInterval(size_t i) const {
     return fullAI?1:sleeping?120:lod==0?6:lod==1?30:240;
 }
 void World::witnesses(Vec at,float radius,bool line,const std::function<void(size_t)>& emit){
-    auto visit=[&](size_t i){if(actors[i].hp>0&&std::hypot(x[i]-at.x,y[i]-at.y)<=radius&&(!line||map.line({x[i],y[i]},at))&&memoryHook->accepts(i,tick,senseInterval(i)))emit(i);};
+    const bool auditMisses=memoryHook->auditMissedSensors();
+    auto visit=[&](size_t i){if(!auditMisses&&(tick+i)%senseInterval(i))return;if(actors[i].hp>0&&std::hypot(x[i]-at.x,y[i]-at.y)<=radius&&(!line||map.line({x[i],y[i]},at))&&memoryHook->accepts(i,tick,senseInterval(i)))emit(i);};
     if(!scaleInstrumentation){for(size_t i=0;i<actors.size();++i)visit(i);return;}
     const int minX=std::max(0,int((at.x-radius)/8)),maxX=std::min(GridW-1,int((at.x+radius)/8));
     const int minY=std::max(0,int((at.y-radius)/8)),maxY=std::min(GridH-1,int((at.y+radius)/8));
