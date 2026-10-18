@@ -49,6 +49,10 @@ struct Element {
     std::uint8_t denominator=0;
     friend bool operator==(const Element&,const Element&)=default;
     bool zero()const{return std::all_of(c.begin(),c.end(),[](auto v){return v==0;});}
+    void validate()const{
+        if(denominator>30)throw std::domain_error("invalid dyadic exponent");
+        if(denominator && std::all_of(c.begin(),c.end(),[](auto v){return v%2==0;}))throw std::domain_error("noncanonical dyadic input");
+    }
     static Element normalized(std::array<std::int64_t,8> a,unsigned s,Cost* cost=nullptr){
         if(s>60)throw std::overflow_error("dyadic exponent intermediate");
         if(std::all_of(a.begin(),a.end(),[](auto v){return v==0;}))return {};
@@ -67,6 +71,7 @@ struct Element {
 inline constexpr std::array<std::array<int,4>,7> zpower={{{1,0,0,0},{0,1,0,0},
     {0,0,1,0},{0,0,0,1},{-1,0,1,0},{0,-1,0,1},{-1,0,0,0}}};
 inline Element add(const Element& a,const Element& b,Cost* cost=nullptr){
+    a.validate();b.validate();
     const unsigned s=std::max(a.denominator,b.denominator);std::array<std::int64_t,8> r{};
     for(unsigned i=0;i<8;++i){
         if(cost)cost->load+=2;
@@ -75,8 +80,9 @@ inline Element add(const Element& a,const Element& b,Cost* cost=nullptr){
         if(cost)++cost->store;
     }return Element::normalized(r,s,cost);
 }
-inline Element negate(const Element& a){std::array<std::int64_t,8> r{};for(unsigned i=0;i<8;++i)r[i]=-std::int64_t(a.c[i]);return Element::normalized(r,a.denominator);}
+inline Element negate(const Element& a){a.validate();std::array<std::int64_t,8> r{};for(unsigned i=0;i<8;++i)r[i]=-std::int64_t(a.c[i]);return Element::normalized(r,a.denominator);}
 inline Element multiply(const Element& a,const Element& b,Cost* cost=nullptr){
+    a.validate();b.validate();
     std::array<std::int64_t,8> r{};
     for(unsigned i=0;i<8;++i)for(unsigned j=0;j<8;++j){
         if(cost){cost->load+=2;++cost->compare;}
@@ -92,6 +98,7 @@ inline Element multiply(const Element& a,const Element& b,Cost* cost=nullptr){
     }return Element::normalized(r,unsigned(a.denominator)+b.denominator,cost);
 }
 inline Element scale2(const Element& a,int ell){
+    a.validate();
     if(ell<-30||ell>30)throw std::overflow_error("scale domain");
     std::array<std::int64_t,8> r{};int s=int(a.denominator)+ell;
     for(unsigned i=0;i<8;++i)r[i]=s<0?mul64(a.c[i],std::int64_t(1)<<(-s)):a.c[i];
@@ -103,17 +110,20 @@ inline Element phase(int k){
 }
 inline Element power(Element a,unsigned n){Element r=Element::integer(1);while(n){if(n&1)r=multiply(r,a);n>>=1;if(n)a=multiply(a,a);}return r;}
 inline Element conjugate(const Element& a){
+    a.validate();
     Element r;for(unsigned i=0;i<8;++i){auto term=phase(-int(i%4));if(i>=4)term=multiply(term,Element::phi());
         r=add(r,scale2(multiply(Element::integer(a.c[i]),term),a.denominator));}return r;
 }
 // Evaluation boundary ONLY; not used for exact coefficient arithmetic.
 inline double real_approx(const Element& a){
+    a.validate();
     constexpr double sqrt3=1.7320508075688772935,phi=1.6180339887498948482;
     const double v=a.c[0]+a.c[1]*sqrt3/2+a.c[2]*.5;
     const double w=a.c[4]+a.c[5]*sqrt3/2+a.c[6]*.5;
     return (v+phi*w)/double(std::uint64_t(1)<<a.denominator);
 }
 inline double imag_approx(const Element& a){
+    a.validate();
     constexpr double sqrt3=1.7320508075688772935,phi=1.6180339887498948482;
     return (a.c[1]*.5+a.c[2]*sqrt3/2+a.c[3]+phi*(a.c[5]*.5+a.c[6]*sqrt3/2+a.c[7]))/double(std::uint64_t(1)<<a.denominator);
 }

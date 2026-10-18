@@ -42,6 +42,16 @@ void tests(const std::filesystem::path& dir,bool mutant){
     rejects([&]{(void)add(Element::integer(INT32_MAX),one);},"int32 overflow detection");
     rejects([&]{(void)negate(Element::integer(INT32_MIN));},"negation overflow");
     rejects([&]{(void)scale2(one,31);},"denominator overflow");
+    Element invalid=one;invalid.denominator=255;
+    rejects([&]{(void)add(invalid,one);},"malformed input exponent before shift");
+    rejects([&]{(void)multiply(invalid,one);},"malformed input multiplication");
+    rejects([&]{(void)real_approx(invalid);},"malformed input projection");
+    invalid=Element::integer(2);invalid.denominator=1;
+    rejects([&]{(void)scale2(invalid,1);},"noncanonical input rejection");
+    std::array<std::int64_t,8> reduced{};reduced[0]=std::int64_t(INT32_MAX)*2;
+    require(Element::normalized(reduced,1)==Element::integer(INT32_MAX),"normalize before narrowing");
+    rejects([&]{(void)mul64(INT64_MAX,2);},"int64 multiplication guard");
+    rejects([&]{(void)add64(INT64_MAX,1);},"int64 addition guard");
     Element unchanged=Element::integer(INT32_MAX);try{unchanged=add(unchanged,one);}catch(const std::overflow_error&){}
     require(unchanged==Element::integer(INT32_MAX),"transactional overflow");
     std::ofstream oracle(dir/"exact_cases.csv");oracle<<"id,op,a_s,a0,a1,a2,a3,a4,a5,a6,a7,b_s,b0,b1,b2,b3,b4,b5,b6,b7,r_s,r0,r1,r2,r3,r4,r5,r6,r7\n";

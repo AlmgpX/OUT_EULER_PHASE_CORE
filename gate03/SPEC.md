@@ -26,6 +26,8 @@ Failures are explicit and leave caller state unchanged. The supported domain is
 the bounded input/output/intermediate domain, not every operation whose final
 answer happens to fit after unbounded cancellation. A Python Fraction oracle is
 test-only. No BigInt or decimal phi/pi/trigonometry enters the exact hot path.
+Public Element arithmetic validates the denominator range and canonicality before
+any shift; malformed/noncanonical inputs are explicitly rejected.
 
 An optional counter counts source-level coefficient arithmetic and scalar array
 loads/stores; it is not an instruction/CPU-cache counter. Timings use uncounted
