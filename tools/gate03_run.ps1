@@ -16,7 +16,7 @@ $output=(Resolve-Path -LiteralPath $OutputDirectory).Path
 $plan=@('build','native_tests','AB_verification','independent_oracle','operator_policy_measurement','C_small_world','report')|ForEach-Object{[pscustomobject]@{stage=$_;status='NOT RUN';blocker='Not yet executed'}}
 function SavePlan {$plan|Export-Csv -LiteralPath (Join-Path $output 'plan.csv') -NoTypeInformation -Encoding UTF8}
 SavePlan
-$inputs=@(Get-Content -LiteralPath 'gate03/inputs/manifest.json' -Raw|ConvertFrom-Json)
+$inputs=Get-Content -LiteralPath 'gate03/inputs/manifest.json' -Raw|ConvertFrom-Json
 foreach($entry in $inputs){if((Get-FileHash -LiteralPath (Join-Path 'gate03/inputs' $entry.file) -Algorithm SHA256).Hash.ToLower() -ne $entry.sha256){throw 'Preserved author input hash mismatch'}}
 JsonFile (Join-Path $output 'manifest.json') ([ordered]@{section='GATE 03';author='Alex Merqury';source_revision=$sourceRevision;source_dirty=$dirty;frozen_revision=$frozen;build='Release x64';cpu=(Get-CimInstance Win32_Processor|Select-Object -First 1 -ExpandProperty Name);os=[Environment]::OSVersion.VersionString;started_utc=[DateTime]::UtcNow.ToString('o');large_scale='NOT RUN: operator advantage not established; explicitly excluded by order';source_math='gate03/SPEC.md';input_hash_verification='PASS';python_oracle='test-only; no BigInt in runtime'})
 try{
