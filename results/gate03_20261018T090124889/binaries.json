@@ -1,0 +1,10 @@
+[
+    {
+        "file":  "out_gate03_ab.exe",
+        "sha256":  "9cb818d551b0f257b0aa8f21c8d1c0b6a34e685a1a5f5528830765565b465ab1"
+    },
+    {
+        "file":  "out_gate03_memory.exe",
+        "sha256":  "f7dc02c8cc02f79cf466220c2f7ed0f0646d55b6738b91f09f31224b663b443f"
+    }
+]

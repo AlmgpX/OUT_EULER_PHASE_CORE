@@ -1,0 +1,15 @@
+{
+    "section":  "GATE 03",
+    "author":  "Alex Merqury",
+    "source_revision":  "b69c39ea2175c64e4e49b44f6ce20db536eae980",
+    "source_dirty":  false,
+    "frozen_revision":  "d8ed0603b977066d698360c377cf3f609280a5ba",
+    "build":  "Release x64",
+    "cpu":  "AMD Ryzen 7 3700X 8-Core Processor             ",
+    "os":  "Microsoft Windows NT 10.0.22631.0",
+    "started_utc":  "2026-10-18T09:03:43.7691307Z",
+    "large_scale":  "NOT RUN: operator advantage not established; explicitly excluded by order",
+    "source_math":  "gate03/SPEC.md",
+    "input_hash_verification":  "PASS",
+    "python_oracle":  "test-only; no BigInt in runtime"
+}

@@ -1,0 +1,1 @@
+{"seed":33001,"samples":8192,"bank_bytes":23168,"bank_checksum":14534943826093559650,"teacher":"unchanged native procedural Bank teacher; not game-quality oracle","action_basis_ablation":"off preserves dimensionless inputs; dimensional rejection tested separately"}

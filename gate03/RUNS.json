@@ -1,0 +1,9 @@
+{
+  "primary": "results/gate03_20261018T090342422",
+  "runs": [
+    {"path":"results/gate03_20261018T090046431","status":"FAILED BEFORE BUILD","reason":"Windows PowerShell 5 JSON array enumeration; every measured stage NOT RUN"},
+    {"path":"results/gate03_20261018T090124889","status":"MEASURED; SUPERSEDED","reason":"Complete initial series, retained. Follow-up review added explicit malformed-denominator/canonical-input validation; final timings were repeated on the guarded implementation."},
+    {"path":"results/gate03_20261018T090342422","status":"MEASURED","source_revision":"b69c39e","scope":"Final guarded A/B/C prototypes, independent oracle, comparisons and small native game cases"}
+  ],
+  "historical_gate02": "UNCHANGED; empirical NO-GO retained"
+}

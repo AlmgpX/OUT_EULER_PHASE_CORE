@@ -1,0 +1,6 @@
+tick,kind,subject,object,physical_damage
+12,scripted_harm,0,1,8
+15,claim_1,0,1,0
+75,claim_-1,0,1,0
+210,claim_1,0,1,0
+330,claim_1,4,3,0

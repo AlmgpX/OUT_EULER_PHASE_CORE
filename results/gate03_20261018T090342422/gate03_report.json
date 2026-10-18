@@ -1,0 +1,145 @@
+{
+  "MATHEMATICAL EXACTNESS": "Verified for accepted bounded ring operations and supported symbolic monomials; not arbitrary real inputs",
+  "REPRESENTATION COMPACTNESS": "36 B algebraic element vs 64 B eight ordinary int32 rationals; narrower than that control only; phase index is 2 B for four coordinates",
+  "COMPUTATIONAL COST": "Measured Release batch timings; source arithmetic/access counters are not retired hardware instructions",
+  "MDLP POLICY QUALITY": "No quality advantage established; dimensionless normalization preserves native policy; lossy linear quantization reported separately",
+  "GAME MEMORY QUALITY": "Bounded tasks and small native worlds measured; no established overall advantage, psychology or learned transfer",
+  "population_stress": "NOT RUN: Gate03 order excludes large stress until operator benefit is justified",
+  "historical_results": "UNCHANGED",
+  "input_preservation": "7/7 byte hashes match",
+  "native_replays": [
+    {
+      "method": "algebra12_phi",
+      "status": "PASS",
+      "fields": [
+        "world_digest",
+        "input_hash",
+        "decision_hash",
+        "physical_hash",
+        "memory_digest",
+        "observed",
+        "queries",
+        "accepted",
+        "decisions",
+        "action_changes",
+        "dropped",
+        "expired",
+        "trust_changes"
+      ]
+    },
+    {
+      "method": "exact_records",
+      "status": "PASS",
+      "fields": [
+        "world_digest",
+        "input_hash",
+        "decision_hash",
+        "physical_hash",
+        "memory_digest",
+        "observed",
+        "queries",
+        "accepted",
+        "decisions",
+        "action_changes",
+        "dropped",
+        "expired",
+        "trust_changes"
+      ]
+    },
+    {
+      "method": "phase12_float",
+      "status": "PASS",
+      "fields": [
+        "world_digest",
+        "input_hash",
+        "decision_hash",
+        "physical_hash",
+        "memory_digest",
+        "observed",
+        "queries",
+        "accepted",
+        "decisions",
+        "action_changes",
+        "dropped",
+        "expired",
+        "trust_changes"
+      ]
+    },
+    {
+      "method": "phase16_float",
+      "status": "PASS",
+      "fields": [
+        "world_digest",
+        "input_hash",
+        "decision_hash",
+        "physical_hash",
+        "memory_digest",
+        "observed",
+        "queries",
+        "accepted",
+        "decisions",
+        "action_changes",
+        "dropped",
+        "expired",
+        "trust_changes"
+      ]
+    },
+    {
+      "method": "phi_off_rational_subring",
+      "status": "PASS",
+      "fields": [
+        "world_digest",
+        "input_hash",
+        "decision_hash",
+        "physical_hash",
+        "memory_digest",
+        "observed",
+        "queries",
+        "accepted",
+        "decisions",
+        "action_changes",
+        "dropped",
+        "expired",
+        "trust_changes"
+      ]
+    },
+    {
+      "method": "recall_off",
+      "status": "PASS",
+      "fields": [
+        "world_digest",
+        "input_hash",
+        "decision_hash",
+        "physical_hash",
+        "memory_digest",
+        "observed",
+        "queries",
+        "accepted",
+        "decisions",
+        "action_changes",
+        "dropped",
+        "expired",
+        "trust_changes"
+      ]
+    },
+    {
+      "method": "zeta_off",
+      "status": "PASS",
+      "fields": [
+        "world_digest",
+        "input_hash",
+        "decision_hash",
+        "physical_hash",
+        "memory_digest",
+        "observed",
+        "queries",
+        "accepted",
+        "decisions",
+        "action_changes",
+        "dropped",
+        "expired",
+        "trust_changes"
+      ]
+    }
+  ]
+}

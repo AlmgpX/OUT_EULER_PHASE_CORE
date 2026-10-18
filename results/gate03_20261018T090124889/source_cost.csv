@@ -1,0 +1,2 @@
+method,samples,add,multiply,divide,compare,scalar_load,scalar_store
+algebra8_mul,256,23200,32661,64,193428,114616,25312

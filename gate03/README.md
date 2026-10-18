@@ -23,3 +23,13 @@ arbitrary numeric inputs and player-facing psychological interpretation have
 different limits. Natural units, cyclotomic fields and VSA binding/superposition
 are existing constructions. Engineering benefit and novelty must be demonstrated
 for this specific implementation; neither follows from the symbols alone.
+
+## Completed local run
+
+[Final measured report](../results/gate03_20261018T090342422/GATE03_RESULTS.md):
+16/16 native tests, 102393 native A/B assertions, 8192 independent exact-oracle
+comparisons, 448 interference/capacity rows and 28 small native game cases plus
+seven independent replays. The mathematical implementation is verified within
+its bounded domain. An overall game-memory/policy advantage is not established.
+No large population stress was run. [Run index](RUNS.json) preserves the earlier
+preflight failure and the complete series before the malformed-input guard.
