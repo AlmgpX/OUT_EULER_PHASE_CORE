@@ -34,6 +34,46 @@ direct evidence that memory changes choice, beyond merely changing an input fiel
 
 ## Results
 
+Completed confirmation on 2026-10-18, measured revision `906db6c`:
+**ALGEBRA PASS / SUPERPOSITION IMPLEMENTATION PASS / PERCEPTION ISOLATION PASS /
+BASELINE PARITY PASS / BEHAVIORAL ADVANTAGE NO-GO / EMERGENT EFFECT NOT OBSERVED.**
+All 2,340 closed-loop rows and 2,160 fixed-perception rows were valid and matched
+their deterministic replays; the capacity matrix contains 3,600 rows. All nine native
+tests passed, including 66,040 memory checks and five expected-failure mutants.
+Measured memory update/query paths made zero C++ new calls.
+
+The strongest comparable primary control was direct indexed memory. Residual8 minus
+direct terminal health was -0.01146 HP, conservative paired interval
+[-0.05592, +0.03300], below the preregistered +3 HP criterion. The mean seedwise query
+p95 was 115.71 microseconds for Residual8 versus 2.03 microseconds for direct on this
+machine. Residual8 used 35,016 resident model bytes across 16 NPCs versus 65,416 for
+direct, under the common 65,536-byte cap. The direct control spent its saved dictionary
+space on more records. These are complete episodic-model costs, not packed-phase costs.
+
+Across the 240 primary episodes per backend, Residual8 changed 2,765 actual action
+choices relative to the same-state shadow policy; Phase4 changed 4,657 and direct
+changed 4,880. Muted memory changed zero choices. This establishes use by the game
+policy, not superiority. For example, seed 30001/delayed_threat/NPC 11/tick 199 chose
+REPORT with recall versus ROUTINE in the shadow; both the raw and recalled observation,
+candidate confidence, goal and subsequent physical consequences are traceable.
+
+At fixed 256 coordinates, mean positive-query recall illustrates interference:
+
+| Stored load | Direct | Phase4 | Residual8 | Float32 | qFHRR int16 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 100% | 100% | 100% | 100% | 100% |
+| 4 | 100% | 52.92% | 99.58% | 100% | 100% |
+| 16 | 100% | 15.42% | 65.42% | 78.33% | 78.33% |
+| 64 | 100% | 6.25% | 25.42% | 34.58% | 34.58% |
+| 256 | 95.83% | 0.42% | 2.50% | 3.75% | 3.75% |
+
+Confidence intervals, false matches, provenance and costs remain in the raw summaries.
+The capacity comparison fixes dimensions, whereas the game fixes the total memory cap.
+No episode met the exploratory collective false-belief criterion. The result applies
+to these short episodes and this implementation; longer social dynamics, active
+ragdoll performance, novelty and independent replication remain NOT RUN. No parameter
+or confirmation threshold was changed after observing these results.
+
 `results/gate02/gate02_report.txt` and `.json` contain statuses and confidence intervals.
 Raw data: `game_runs.csv`, `frozen_perception.csv`, `capacity.csv`, `capacity_summary.csv`.
 Supplemental `retrieval_metrics.csv` reports seed-level precision, recall, accuracy,

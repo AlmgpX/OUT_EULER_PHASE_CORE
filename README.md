@@ -88,6 +88,16 @@ The empirical gate requires a measured advantage over the strongest comparable
 control and charges all retained metadata. No theological claim, universal new AI
 technology, novelty finding or security guarantee follows from Euler's identity.
 
+## Gate 02 — native game memory
+
+The additive [Gate 02 implementation and measured results](gate02/README.md) connect
+superposition memory to the real native OUT FIBER decision/perception/physics loop.
+Run `VERIFY_EULER_PHASE_GATE02.cmd` for native tests, capacity curves, 2,340 closed-loop
+rows, 2,160 fixed-perception rows, replays and complete representative traces.
+The frozen confirmation passed implementation and isolation checks. Memory changed
+actual NPC choices; behavioral advantage was **NO-GO**, and the exploratory collective
+effect was **NOT OBSERVED**. Gate 01 source and historical measurements remain intact.
+
 ## Commercial licensing
 
 Noncommercial research and experiments are permitted within LICENSE. Commercial

@@ -2125,3 +2125,7 @@ Gate 01 is preserved. Detailed rows: game_runs.csv, capacity.csv, traces/*.csv.
 Approximate source roots use a Bloom filter; its false-positive drops are reported. Dynamic credibility learning NOT RUN.
 Temporary query stack upper bound 16384 bytes per serial query; complete persistent model budgets include shared symbol dictionaries and transport.
 Whole-process RSS, independent replication and threaded hook validation NOT RUN.
+
+FULL TRACE REPLAY PASS: 9 complete episodes match frozen world, memory, input and decision digests.
+Supplemental precision/accuracy/FPR and collision diagnostics: retrieval_metrics.csv, collision_summary.csv.
+Native step_ms includes evaluator/tracing/shadow-policy overhead. Uninstrumented production frame cost NOT RUN.
