@@ -227,25 +227,25 @@ int run(unsigned population,unsigned workers,unsigned ticks,Backend backend,cons
     std::ofstream trace(output/"ticks.csv"),loads(output/"workers.csv"),examples(output/"decisions.csv");trace<<std::setprecision(12);loads<<std::setprecision(12);
     std::ofstream checkpoints(output/"checkpoints.csv");checkpoints<<"ticks,simulated_seconds,game_days,decisions,queries,risk_opportunities,missed_risk_responses,useful_risk_responses,false_accusations,reputation_commits,false_reputation_commits\n";
     std::ofstream physics(output/"physical_events.csv"),witnesses(output/"witnessed_events.csv");physics<<"tick,root,subject,action,object,x,y\n";witnesses<<"observer,received_tick,event_tick,root,subject,action,object,source,direct,polarity,hops,physically_supported\n";hook.physical_trace=&physics;hook.witness_trace=&witnesses;
-    trace<<"tick,total_wall_ms,grid_wall_ms,think_wall_ms,perception_cpu_ms,memory_adapter_cpu_ms,decision_cpu_ms,movement_wall_ms,commit_wall_ms,begin_wall_ms,memory_store_ms,decisions,scheduled_skips,probes,capped_scans,near,mid,far,sleepers,hits,heals,allocations\n";
+    trace<<"tick,complete_tick_wall_ms,grid_wall_ms,think_wall_ms,perception_cpu_ms,memory_adapter_cpu_ms,decision_cpu_ms,movement_wall_ms,commit_wall_ms,begin_wall_ms,memory_store_ms,scenario_dispatch_wall_ms,native_step_wall_ms,decisions,scheduled_skips,probes,capped_scans,near,mid,far,sleepers,hits,heals,allocations\n";
     loads<<"worker,think_active_wall_ms,movement_active_wall_ms,think_os_cpu_ms,movement_os_cpu_ms\n";
     std::array<double,32> think_load{},move_load{},think_cpu{},move_cpu{};
-    std::array<std::vector<double>,10> times;for(auto& v:times)v.reserve(ticks);
+    std::array<std::vector<double>,12> times;for(auto& v:times)v.reserve(ticks);
     std::uint64_t decisions=0,skipped=0,probes=0,capped=0,hits=0,heals=0,socials=0,allocations=0;double total_seconds=0;bool valid=true;
     const auto wall=Clock::now();
-    for(unsigned tick=0;tick<ticks;++tick){circumstances(*world,encounter);auto before=allocation::count();world->step();allocations+=allocation::count()-before;
-        const auto& m=world->metrics;const std::array<double,10> t={m.totalMs,m.gridMs,m.thinkMs,m.perceptionCpuMs,m.queryCpuMs,m.decisionCpuMs,m.moveMs,m.commitMs,m.beginMs,hook.tick_update_ms};for(unsigned j=0;j<t.size();++j)times[j].push_back(t[j]);
+    for(unsigned tick=0;tick<ticks;++tick){auto frame=Clock::now();auto before=allocation::count();hook.tick_update_ms=0;circumstances(*world,encounter);const auto scenario_ms=milliseconds(frame),scenario_store_ms=hook.tick_update_ms;world->step();const auto complete_ms=milliseconds(frame);allocations+=allocation::count()-before;
+        const auto& m=world->metrics;const std::array<double,12> t={complete_ms,m.gridMs,m.thinkMs,m.perceptionCpuMs,m.queryCpuMs,m.decisionCpuMs,m.moveMs,m.commitMs,m.beginMs,hook.tick_update_ms+scenario_store_ms,scenario_ms,m.totalMs};for(unsigned j=0;j<t.size();++j)times[j].push_back(t[j]);
         decisions+=m.decisions;skipped+=m.scheduleSkipped;probes+=m.probes;capped+=m.capped;hits+=m.hits;heals+=m.heals;socials+=m.socials;
         for(unsigned i=0;i<workers;++i){think_load[i]+=world->thinkWorkerMs[i];move_load[i]+=world->moveWorkerMs[i];think_cpu[i]+=world->thinkWorkerCpuMs[i];move_cpu[i]+=world->moveWorkerCpuMs[i];}
-        trace<<tick;for(unsigned j=0;j<10;++j)trace<<','<<t[j];trace<<','<<m.decisions<<','<<m.scheduleSkipped<<','<<m.probes<<','<<m.capped<<','<<m.nearActors<<','<<m.midActors<<','<<m.farActors<<','<<m.sleepers<<','<<m.hits<<','<<m.heals<<','<<allocation::count()-before<<'\n';
+        trace<<tick;for(unsigned j=0;j<12;++j)trace<<','<<t[j];trace<<','<<m.decisions<<','<<m.scheduleSkipped<<','<<m.probes<<','<<m.capped<<','<<m.nearActors<<','<<m.midActors<<','<<m.farActors<<','<<m.sleepers<<','<<m.hits<<','<<m.heals<<','<<allocation::count()-before<<'\n';
         if(tick%600==0){valid &= world->valid();trace.flush();std::cout<<"population="<<population<<" workers="<<workers<<" backend="<<backend_names[static_cast<unsigned>(backend)]<<" tick="<<tick<<'/'<<ticks<<" decisions="<<decisions<<" elapsed_s="<<milliseconds(wall)/1000<<'\n';}
         if((tick+1)%36000==0||(tick+1)%43200==0){std::array<std::uint64_t,8> c{};for(const auto& e:hook.eval){c[0]+=e.queries;c[1]+=e.opportunities;c[2]+=e.missed_response;c[3]+=e.useful;c[4]+=e.false_accusations;c[5]+=e.reputation_commits;c[6]+=e.false_reputation_commits;}checkpoints<<tick+1<<','<<(tick+1)/60.<<','<<(tick+1)/43200.<<','<<decisions;for(unsigned j=0;j<7;++j)checkpoints<<','<<c[j];checkpoints<<'\n';checkpoints.flush();}
     }
     total_seconds=milliseconds(wall)/1000;valid &= world->valid()&&hook.bytes()<=std::size_t(population)*budget&&hook.ownership_conflicts.load()==0;
     for(unsigned i=0;i<workers;++i)loads<<i<<','<<think_load[i]<<','<<move_load[i]<<','<<think_cpu[i]<<','<<move_cpu[i]<<'\n';
     std::ofstream timing(output/"timings.csv");timing<<std::setprecision(12)<<"stage,scope,p50_ms,p95_ms,p99_ms,total_ms\n";
-    const std::array<const char*,10> stage={"tick","spatial_grid","think","perception","memory_adapter_query","decision","movement","commit","memory_begin","memory_store"};
-    for(unsigned i=0;i<10;++i)timing<<stage[i]<<','<<(i>=3&&i<=5?"sum_actor_elapsed":"wall")<<','<<quantile(times[i],.5)<<','<<quantile(times[i],.95)<<','<<quantile(times[i],.99)<<','<<std::accumulate(times[i].begin(),times[i].end(),0.)<<'\n';
+    const std::array<const char*,12> stage={"complete_tick","spatial_grid","think","perception","memory_adapter_query","decision","movement","commit","memory_begin","memory_store","scenario_dispatch","native_step"};
+    for(unsigned i=0;i<12;++i)timing<<stage[i]<<','<<(i>=3&&i<=5?"sum_actor_elapsed":"wall")<<','<<quantile(times[i],.5)<<','<<quantile(times[i],.95)<<','<<quantile(times[i],.99)<<','<<std::accumulate(times[i].begin(),times[i].end(),0.)<<'\n';
     examples<<"kind,npc,tick,actual,without_memory,subject,action,object,source,score,supported_by_perception,physically_supported,risk_opportunity,witnessed_subject,witnessed_object,witnessed_tick,raw_danger,used_danger\n";
     Evaluation sum;std::array<std::uint64_t,32> hist{};
     // Explicit fields avoid aggregating evaluator history as if it were algorithm memory.

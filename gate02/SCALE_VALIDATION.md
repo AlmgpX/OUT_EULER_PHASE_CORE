@@ -125,7 +125,9 @@ are separate. Exact memory-query latency has a power-of-two nanosecond histogram
 update/query allocations are separate from whole-tick allocations, which include
 the evaluator. Total tick timings include evaluator, ownership checks, shadow-policy
 and causal-event trace overhead; uninstrumented production frame cost is NOT RUN.
-The external scenario and tick-CSV write are outside the native tick timer.
+The complete-tick timer includes external testimony dispatch plus World::step. Native
+step and scenario dispatch are also timed separately; only the outer tick-CSV write
+is excluded. Exact store totals include testimony arriving before World::step.
 
 Record actual decisions, LOD schedule skips, missed event observations due to sensor
 cadence, scan caps, memory admission losses, bytes for world/model/shared dictionary,
@@ -139,6 +141,11 @@ ragdoll and universal emergence claims are outside this experiment.
 The first harness attempt stalled during metadata serialization after the tests; no
 confirmation simulations ran. Its NOT RUN manifest is retained. The metadata fix and
 additional relationship/digest exports do not change policy, parameters or thresholds.
+
+A second partial concurrency series is preserved separately: its native-step timer
+excluded external testimony dispatch. Before the full-day runs, measurement-only
+instrumentation was corrected to include complete ticks. No policy, threshold, memory
+window, seed or scenario parameter changed. Both source revisions remain auditable.
 
 ## Recorded results
 

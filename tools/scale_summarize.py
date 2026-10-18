@@ -83,7 +83,7 @@ def report(folder):
                                        and r["valid"] == "1" for r in data) else "FAIL"
             determinism.append(dict(population=n, backend=method, measured_cases=len(data), status=status))
     write_csv(folder / "determinism.csv", determinism)
-    native_valid = all(r["valid"] == "1" and r["ownership_conflicts"] == "0" for r in measured)
+    native_valid = all(r["valid"] == "1" and r["ownership_conflicts"] == "0" for r in measured) if measured else None
     required = [c for c in plan if c["category"] != "extended"]
     required_done = all(c["status"] == "MEASURED" for c in required)
     replay_ok = all(r["status"] == "PASS" for r in determinism)
@@ -120,7 +120,7 @@ def report(folder):
         if case["status"] != "MEASURED":
             lines.append(f"{case['status']}: {case['id']}: {case['blocker']}")
     (folder / "scale_report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    if not history_ok or not native_valid or any(d["status"] == "FAIL" for d in determinism):
+    if not history_ok or (measured and not native_valid) or any(d["status"] == "FAIL" for d in determinism):
         raise RuntimeError("Historical integrity, world validation or deterministic replay failed")
 
 
