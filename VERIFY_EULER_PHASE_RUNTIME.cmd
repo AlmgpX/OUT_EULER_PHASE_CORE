@@ -8,5 +8,5 @@ if not defined OUT_EULER_VCVARS if exist "E:\OUT_BUILD_TOOLS\VC\Auxiliary\Build\
 if not defined OUT_EULER_VCVARS if exist "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" for /f "usebackq delims=" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "OUT_EULER_VCVARS=%%I\VC\Auxiliary\Build\vcvars64.bat"
 if defined OUT_EULER_VCVARS call "%OUT_EULER_VCVARS%"
 if not defined OUT_EULER_NINJA if exist "E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe" set "OUT_EULER_NINJA=E:\OUT_BUILD_TOOLS\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe"
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\scale_profile.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\scale_profile.ps1 %*
 exit /b %errorlevel%
