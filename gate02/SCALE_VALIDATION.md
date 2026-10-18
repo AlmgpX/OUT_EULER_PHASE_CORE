@@ -195,7 +195,7 @@ An additional profiling executable disables external evidence maps, risk-history
 assessment and causal-event trace writes. It preserves perception delivery, model
 updates, query, transport, policy, reputation commits, physics and LOD. Its quality
 metrics are unavailable, not zero errors. Before interpreting its timing, compare
-world/memory/input/decision digests against the frozen audited short cases. This
+world/memory/input/decision digests against the frozen audited full-day cases. This
 For this control only, off-cadence sensors are rejected before geometry/LOS rather
 than after it. These predicates commute for delivered observations; digest checks
 must confirm identical game inputs and state. Exact missed-observation counts are
