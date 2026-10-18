@@ -12,7 +12,9 @@
 
 namespace gate02 {
 using namespace out::associative;
-inline constexpr unsigned population=16,horizon=720;
+// Historical smoke fixture defaults; never a production population bound.
+inline constexpr unsigned smoke_population=16,horizon=720;
+struct RuntimeConfig {unsigned population_size=smoke_population,subject_limit=16,search_limit=16;};
 inline constexpr std::array<const char*,8> scenario_names={"delayed_threat","reversed_roles","partial_context","rumor_conflict","relocation","competing_needs","interference","novel_combinations"};
 struct Cue {std::uint16_t object{65535},place{},time{};fiber::Vec at{};std::uint32_t tick{};};
 struct Belief {Answer relation{},source{};Fact fact{};bool accepted{};};
@@ -21,7 +23,8 @@ struct Agent {
     Memory memory;
     Agent(const Codec& codec,Backend b,std::size_t budget):memory(codec,b,budget){}
     // This function cannot access World, transport packets, or evaluator history.
-    Belief recall(unsigned candidate_population,bool missing_time,double threshold) const noexcept;
+    Belief recall(std::span<const std::uint16_t> candidates,bool missing_time,double threshold) const noexcept;
+    Belief recall(unsigned candidate_count,bool missing_time,double threshold) const noexcept;
 };
 struct Transit {fiber::MemoryEvent event{};std::uint32_t expires{};unsigned hops{};bool active{};};
 struct Percept {unsigned observer;Fact fact;std::uint32_t received;bool direct;unsigned hops;};
@@ -33,11 +36,12 @@ struct Audit {
     std::uint64_t input_hash{1469598103934665603ull},decision_hash{1469598103934665603ull};
     std::uint64_t queries{},present{},correct{},accepted{},false_matches{},absent{},correct_abstentions{},source_correct{},source_queries{};
     std::uint64_t decisions{},influenced{},action_changes{},rumors{},duplicate_roots{},bloom_drops{},query_new{},update_new{};
-    std::array<bool,population> false_believers{},influenced_actors{};
-    std::array<bool,population> relay_false_believers{};
+    std::vector<bool> false_believers,influenced_actors;
+    std::vector<bool> relay_false_believers;
     // External trace instrumentation only. Agent::recall cannot read Audit.
-    std::array<Belief,population> last_belief{};
-    std::array<std::uint32_t,population> belief_tick=[](){std::array<std::uint32_t,population> value{};value.fill(std::numeric_limits<std::uint32_t>::max());return value;}();
+    std::vector<Belief> last_belief;
+    std::vector<std::uint32_t> belief_tick;
+    explicit Audit(unsigned n=smoke_population):false_believers(n),influenced_actors(n),relay_false_believers(n),last_belief(n),belief_tick(n,std::numeric_limits<std::uint32_t>::max()){}
     double query_ns{},update_ns{};
     std::vector<double> latency;
     std::ofstream* trace{};
@@ -50,6 +54,7 @@ struct Audit {
     void assess(unsigned,const Cue&,const Belief&,std::uint32_t);
 };
 class Adapter final : public fiber::MemoryHook {
+    RuntimeConfig config_;
     Backend backend_;
     std::unique_ptr<Codec> codec_;
     std::vector<Agent> agents_;
@@ -61,8 +66,8 @@ class Adapter final : public fiber::MemoryHook {
     std::size_t total_budget_;
     void ingest(unsigned,const fiber::MemoryEvent&,std::uint32_t,unsigned,std::uint32_t);
 public:
-    Adapter(unsigned seed,Backend,unsigned scenario,std::size_t budget_per_npc,Audit*,double threshold);
-    static unsigned choose_dimensions(Backend,std::size_t budget_per_npc);
+    Adapter(unsigned seed,Backend,unsigned scenario,std::size_t budget_per_npc,Audit*,double threshold,RuntimeConfig config={});
+    static unsigned choose_dimensions(Backend,std::size_t budget_per_npc,unsigned population_size=smoke_population);
     unsigned dimensions() const {return codec_->dimensions();}
     std::size_t bytes() const;
     std::size_t dictionary_bytes() const {return codec_->bytes();}

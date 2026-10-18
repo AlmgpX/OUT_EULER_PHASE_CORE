@@ -1,11 +1,26 @@
 // SPDX-License-Identifier: LicenseRef-OUT-Source-Review-1.0
 // Copyright (c) 2026 Алексей Савельев (Alex Merqury / AlexMerq).
 #include "fiber.hpp"
+#include <chrono>
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#else
+#include <time.h>
+#endif
 
 namespace fiber {
+static double threadCpuMs(){
+#ifdef _WIN32
+    FILETIME create,exit,kernel,user;GetThreadTimes(GetCurrentThread(),&create,&exit,&kernel,&user);ULARGE_INTEGER k{},u{};k.LowPart=kernel.dwLowDateTime;k.HighPart=kernel.dwHighDateTime;u.LowPart=user.dwLowDateTime;u.HighPart=user.dwHighDateTime;return double(k.QuadPart+u.QuadPart)/10000.;
+#else
+    timespec t{};clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t);return t.tv_sec*1000.+t.tv_nsec/1e6;
+#endif
+}
+
 float clamp(float x,float a,float b){return std::isfinite(x)?std::max(a,std::min(b,x)):a;}
 uint32_t hash(uint32_t a,uint32_t b,uint32_t c,uint32_t d){
     uint32_t h=a^0x9e3779b9u;for(auto x:{b,c,d}){h^=x+0x9e3779b9u+(h<<6)+(h>>2);h^=h>>16;h*=0x7feb352du;}return h^(h>>15);
@@ -198,11 +213,11 @@ uint64_t Bank::checksum()const{
 }
 Workers::Workers(unsigned n){
     n=std::max(1u,std::min(32u,n));
-    for(unsigned id=1;id<n;id++)threads_.emplace_back([this,id,n]{size_t seen=0;for(;;){std::unique_lock<std::mutex> lock(mutex_);wake_.wait(lock,[&]{return stop_||epoch_!=seen;});if(stop_)return;seen=epoch_;auto start=count_*id/n,end=count_*(id+1)/n;lock.unlock();job_(start,end);lock.lock();if(--remaining_==0)done_.notify_one();}});
+    for(unsigned id=1;id<n;id++)threads_.emplace_back([this,id,n]{size_t seen=0;for(;;){std::unique_lock<std::mutex> lock(mutex_);wake_.wait(lock,[&]{return stop_||epoch_!=seen;});if(stop_)return;seen=epoch_;auto start=count_*id/n,end=count_*(id+1)/n;lock.unlock();auto cpu=threadCpuMs();auto t=std::chrono::steady_clock::now();job_(start,end);cpu_[id]=threadCpuMs()-cpu;elapsed_[id]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();lock.lock();if(--remaining_==0)done_.notify_one();}});
 }
 Workers::~Workers(){{std::lock_guard<std::mutex> lock(mutex_);stop_=true;}wake_.notify_all();for(auto& t:threads_)t.join();}
 void Workers::run(size_t n,const std::function<void(size_t,size_t)>& fn){
-    if(threads_.empty()){fn(0,n);return;}
-    {std::lock_guard<std::mutex> lock(mutex_);count_=n;job_=fn;remaining_=threads_.size();++epoch_;}wake_.notify_all();fn(0,n/(threads_.size()+1));std::unique_lock<std::mutex> lock(mutex_);done_.wait(lock,[&]{return remaining_==0;});
+    elapsed_.fill(0);cpu_.fill(0);if(threads_.empty()){auto cpu=threadCpuMs();auto t=std::chrono::steady_clock::now();fn(0,n);cpu_[0]=threadCpuMs()-cpu;elapsed_[0]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();return;}
+    {std::lock_guard<std::mutex> lock(mutex_);count_=n;job_=fn;remaining_=threads_.size();++epoch_;}wake_.notify_all();auto cpu=threadCpuMs();auto t=std::chrono::steady_clock::now();fn(0,n/(threads_.size()+1));cpu_[0]=threadCpuMs()-cpu;elapsed_[0]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();std::unique_lock<std::mutex> lock(mutex_);done_.wait(lock,[&]{return remaining_==0;});
 }
 }

@@ -23,19 +23,22 @@ Fact fact_from(const fiber::MemoryEvent& e) {
     f.root=e.root;f.tick=e.tick;f.weight=static_cast<std::int16_t>((e.direct?2:1)*e.polarity);return f;
 }
 Belief Agent::recall(unsigned n,bool missing_time,double threshold) const noexcept {
+    std::array<std::uint16_t,vocabulary> ids{};if(n>ids.size())return {};for(unsigned i=0;i<n;++i)ids[i]=static_cast<std::uint16_t>(i);return recall({ids.data(),n},missing_time,threshold);
+}
+Belief Agent::recall(std::span<const std::uint16_t> ids,bool missing_time,double threshold) const noexcept {
     Belief belief;
-    if(cue.object==65535)return belief;
+    if(cue.object==65535||ids.empty()||ids.size()*3*(missing_time?4u:1u)>max_candidates)return belief;
     std::array<Fact,max_candidates> candidates{};unsigned count=0;
-    for(unsigned t=0;t<(missing_time?4u:1u);++t)for(unsigned subject=0;subject<n;++subject)for(unsigned action=0;action<3;++action) {
+    for(unsigned t=0;t<(missing_time?4u:1u);++t)for(auto subject:ids)for(unsigned action=0;action<3;++action) {
         auto& f=candidates[count++];f.value={static_cast<std::uint16_t>(subject),static_cast<std::uint16_t>(action),cue.object,cue.place,static_cast<std::uint16_t>(missing_time?t:cue.time),0};
     }
     belief.relation=memory.retrieve({candidates.data(),count},0,threshold);
     if(belief.relation.index<0)return belief;
     belief.fact=candidates[static_cast<unsigned>(belief.relation.index)];
-    for(unsigned source=0;source<n;++source){candidates[source]=belief.fact;candidates[source].value[Source]=static_cast<std::uint16_t>(source);}
-    belief.source=memory.retrieve({candidates.data(),n},1,threshold);
+    for(unsigned source=0;source<ids.size();++source){candidates[source]=belief.fact;candidates[source].value[Source]=ids[source];}
+    belief.source=memory.retrieve({candidates.data(),ids.size()},1,threshold);
     belief.accepted=belief.source.index>=0;
-    if(belief.accepted)belief.fact.value[Source]=static_cast<std::uint16_t>(belief.source.index);
+    if(belief.accepted)belief.fact.value[Source]=ids[static_cast<unsigned>(belief.source.index)];
     return belief;
 }
 void Audit::received(unsigned id,const Fact& f,fiber::Vec at,std::uint32_t tick,bool direct,unsigned hops) {
@@ -57,7 +60,8 @@ void Audit::assess(unsigned id,const Cue& cue,const Belief& b,std::uint32_t tick
     correct+=recovered;false_matches+=b.accepted&&!recovered;correct_abstentions+=!available&&!b.accepted;
     if(b.relation.index>=0){++source_queries;source_correct+=b.accepted&&knows(id,b.fact,1,tick);}
 }
-unsigned Adapter::choose_dimensions(Backend b,std::size_t budget) {
+unsigned Adapter::choose_dimensions(Backend b,std::size_t budget,unsigned population) {
+    if(!population||budget>std::numeric_limits<std::size_t>::max()/population)throw std::invalid_argument("Invalid population/budget");
     const std::size_t fixed_per_actor=sizeof(Agent)-sizeof(Memory)+2*sizeof(Transit)+sizeof(int);
     unsigned chosen=0;
     for(unsigned d=4;d<=max_dimensions;d*=2) {
@@ -69,8 +73,10 @@ unsigned Adapter::choose_dimensions(Backend b,std::size_t budget) {
     }
     if(!chosen)throw std::runtime_error("Complete algorithm does not fit budget");return chosen;
 }
-Adapter::Adapter(unsigned seed,Backend b,unsigned scenario,std::size_t budget,Audit* audit,double threshold):backend_(b),audit_(audit),scenario_(scenario),threshold_(threshold),total_budget_(budget*population) {
-    const unsigned d=choose_dimensions(b,budget);
+Adapter::Adapter(unsigned seed,Backend b,unsigned scenario,std::size_t budget,Audit* audit,double threshold,RuntimeConfig config):config_(config),backend_(b),audit_(audit),scenario_(scenario),threshold_(threshold),total_budget_(budget*config.population_size) {
+    const unsigned population=config_.population_size;
+    if(!population||config_.subject_limit>vocabulary||config_.search_limit>config_.subject_limit||config_.search_limit*12>max_candidates)throw std::invalid_argument("Invalid candidate configuration");
+    const unsigned d=choose_dimensions(b,budget,population);
     codec_=std::make_unique<Codec>(d,Codec::mix(seed^0xc0decafef00dull),symbols(b),b==Backend::Xor);
     const auto global=sizeof(*this)+codec_->bytes()+tables(b);
     const auto node_budget=(total_budget_-global)/population-(sizeof(Agent)-sizeof(Memory)+2*sizeof(Transit)+sizeof(int));
@@ -105,23 +111,23 @@ void Adapter::begin(std::uint32_t tick) {
     for(auto& a:agents_)a.memory.advance(tick);
     if(scenario_!=3 || tick%6)return;
     snapshot_=outgoing_;
-    for(unsigned from=0;from<population;++from) {
+    for(unsigned from=0;from<agents_.size();++from) {
         const auto& packet=snapshot_[from];const int to=contacts_[from];
-        if(!packet.active||packet.expires<tick||packet.hops>=3||to<0||to>=int(population))continue;
+        if(!packet.active||packet.expires<tick||packet.hops>=3||to<0||to>=int(agents_.size()))continue;
         auto e=packet.event;e.direct=false;
         ingest(static_cast<unsigned>(to),e,packet.expires,packet.hops+1,tick);if(audit_)++audit_->rumors;
     }
     for(auto& packet:outgoing_)if(packet.expires<tick)packet.active=false;
 }
 void Adapter::truth(const fiber::MemoryEvent& e){if(audit_)audit_->physical.push_back(fact_from(e));}
-void Adapter::perceive(std::size_t id,const fiber::MemoryEvent& e,std::uint32_t received){if(id<population)ingest(static_cast<unsigned>(id),e,received+18,0,received);}
+void Adapter::perceive(std::size_t id,const fiber::MemoryEvent& e,std::uint32_t received){if(id<agents_.size())ingest(static_cast<unsigned>(id),e,received+18,0,received);}
 void Adapter::adjust(std::size_t id,std::uint32_t tick,fiber::Vec,int contact,fiber::Observation& o) {
     contacts_[id]=contact;
     auto& agent=agents_[id];
     if((tick+id)%30 || agent.cue.object==65535 || tick-agent.cue.tick>600)return;
     if(audit_&&audit_->stream)audit_->stream->push_back({static_cast<unsigned>(id),tick,true,{},agent.cue});
     if(backend_==Backend::Stock)return;
-    const auto before=new_calls();const auto start=Clock::now();const auto belief=agent.recall(population,scenario_==2,threshold_);
+    const auto before=new_calls();const auto start=Clock::now();const auto belief=agent.recall(config_.search_limit,scenario_==2,threshold_);
     const double elapsed=std::chrono::duration<double,std::nano>(Clock::now()-start).count();
     if(audit_){audit_->last_belief[id]=belief;audit_->belief_tick[id]=tick;audit_->query_new+=new_calls()-before;audit_->query_ns+=elapsed;audit_->latency.push_back(elapsed);audit_->assess(static_cast<unsigned>(id),agent.cue,belief,tick);}
     if(!o.visible&&belief.accepted) {
@@ -130,19 +136,19 @@ void Adapter::adjust(std::size_t id,std::uint32_t tick,fiber::Vec,int contact,fi
                 audit_->false_believers[id]=true;
                 const bool relay=std::any_of(audit_->perceived.begin(),audit_->perceived.end(),[&](const auto& p){return p.observer==id&&p.hops>0&&p.fact.weight>0&&same(p.fact,belief.fact,0);});
                 const bool origin=std::any_of(audit_->perceived.begin(),audit_->perceived.end(),[&](const auto& p){return p.observer==id&&p.hops==0&&p.fact.weight>0&&same(p.fact,belief.fact,0);});
-                audit_->relay_false_believers[id]|=relay&&!origin;
+                audit_->relay_false_believers[id]=audit_->relay_false_believers[id]||(relay&&!origin);
             }
         }
         else if(belief.fact.value[Action]==1){if(o.ally>=0){o.aid=std::max(o.aid,.6f);o.cue=3;}else{o.cue=1;o.danger=std::max(o.danger,.15f);o.clue=agent.cue.at;}}
     }
     // Absent-context probes evaluate refusal and never change an action.
-    if(audit_&&(tick+id)%120==0){auto saved=agent.cue;agent.cue.place=static_cast<std::uint16_t>((saved.place+1)%32);auto probe=agent.recall(population,scenario_==2,threshold_);audit_->assess(static_cast<unsigned>(id),agent.cue,probe,tick);agent.cue=saved;}
+    if(audit_&&(tick+id)%120==0){auto saved=agent.cue;agent.cue.place=static_cast<std::uint16_t>((saved.place+1)%32);auto probe=agent.recall(config_.search_limit,scenario_==2,threshold_);audit_->assess(static_cast<unsigned>(id),agent.cue,probe,tick);agent.cue=saved;}
 }
-Belief Adapter::replay_query(unsigned id,std::uint32_t tick,Cue cue){auto& a=agents_[id];a.memory.advance(tick);a.cue=cue;return a.recall(population,scenario_==2,threshold_);}
+Belief Adapter::replay_query(unsigned id,std::uint32_t tick,Cue cue){auto& a=agents_[id];a.memory.advance(tick);a.cue=cue;return a.recall(config_.search_limit,scenario_==2,threshold_);}
 void Adapter::decided(std::size_t id,std::uint32_t tick,fiber::Vec position,const fiber::Observation& raw,const fiber::Observation& used,const fiber::Decision& d,fiber::Vec goal) {
     if(!audit_)return;
     ++audit_->decisions;const bool changed=raw.danger!=used.danger||raw.cue!=used.cue||raw.aid!=used.aid;
-    audit_->influenced+=changed;audit_->influenced_actors[id]|=changed;
+    audit_->influenced+=changed;audit_->influenced_actors[id]=audit_->influenced_actors[id]||changed;
     audit_->action_changes+=d.action!=d.without_memory;
     experiment::hash_value(audit_->decision_hash,id);experiment::hash_value(audit_->decision_hash,tick);experiment::hash_value(audit_->decision_hash,d.action);experiment::hash_value(audit_->decision_hash,static_cast<std::uint64_t>(std::lround(goal.x*1000)));experiment::hash_value(audit_->decision_hash,static_cast<std::uint64_t>(std::lround(goal.y*1000)));
     if(audit_->trace&&(changed||tick%120<6)) {
@@ -152,6 +158,7 @@ void Adapter::decided(std::size_t id,std::uint32_t tick,fiber::Vec position,cons
     }
 }
 void setup(fiber::World& world,unsigned scenario) {
+    const auto population=static_cast<unsigned>(world.actors.size());
     world.fullAI=false;world.lodEnabled=false;world.mode=fiber::Mode::Overlap;world.player.hp=0;
     const auto center=world.map.sites[0].at;
     // A local test district inside the real native map; physics and navigation code unchanged.
@@ -171,6 +178,7 @@ void setup(fiber::World& world,unsigned scenario) {
     }
 }
 void disturbances(fiber::World& world,unsigned scenario) {
+    const auto population=static_cast<unsigned>(world.actors.size());
     const auto center=world.map.sites[0].at;
     if((scenario==0||scenario==4)&&world.tick==180)for(unsigned i=0;i<population;++i)if(world.actors[i].team){world.x[i]=center.x+44;world.y[i]=center.y+float(i%5)*2;world.vx[i]=world.vy[i]=0;}
     if(scenario==4&&world.tick==420)for(unsigned i=0;i<population;++i)if(world.actors[i].team){world.x[i]=center.x-24;world.y[i]=center.y+float(i%5)*2;}
@@ -191,36 +199,36 @@ GameResult simulate(unsigned seed,unsigned scenario,Backend backend,std::size_t 
         std::vector<float> x,y,vx,vy;
         fiber::Player player;
         std::array<fiber::ResourceNode,384> resources;
-        explicit Fixture(unsigned s):world(std::make_unique<fiber::World>(population,s,1)),actors(world->actors),x(world->x),y(world->y),vx(world->vx),vy(world->vy),player(world->player),resources(world->resources){}
+        explicit Fixture(unsigned s):world(std::make_unique<fiber::World>(smoke_population,s,1)),actors(world->actors),x(world->x),y(world->y),vx(world->vx),vy(world->vy),player(world->player),resources(world->resources){}
         void restore(){auto& w=*world;w.memoryHook=nullptr;w.memoryExperiment=false;w.actors=actors;w.x=x;w.y=y;w.vx=vx;w.vy=vy;w.player=player;w.resources=resources;w.projects={};w.stockpile={};w.tick=0;w.nextEvent=1;w.timeOffset=0;w.wanted=0;w.input={};w.events={};w.blood={};w.bloodCursor=0;w.notices={};w.noticeCursor=0;w.dialogue={};}
     };
     static std::unique_ptr<Fixture> fixture;
     if(!fixture||fixture->world->seed!=seed)fixture=std::make_unique<Fixture>(seed);
     fixture->restore();auto* world=fixture->world.get();setup(*world,scenario);
-    Audit audit;audit.seed=seed;audit.scenario=scenario;audit.backend=backend;audit.trace=trace;audit.perception_trace=perceptions;audit.stream=stream;audit.latency.reserve(horizon*population/30+population);
+    Audit audit;audit.seed=seed;audit.scenario=scenario;audit.backend=backend;audit.trace=trace;audit.perception_trace=perceptions;audit.stream=stream;audit.latency.reserve(horizon*smoke_population/30+smoke_population);
     Adapter adapter(seed,backend,scenario,budget,&audit,threshold);
     world->memoryHook=&adapter;world->memoryExperiment=backend!=Backend::Stock;
     result.dimensions=adapter.dimensions();result.resident=adapter.bytes();result.dictionary=adapter.dictionary_bytes();result.slots=adapter.event_slots();result.world_bytes=world->bytes();
-    std::array<float,population> before_hp{},px{},py{};std::array<bool,population> was_at_goal{};
+    std::array<float,smoke_population> before_hp{},px{},py{};std::array<bool,smoke_population> was_at_goal{};
     bool valid=true;
     for(unsigned tick=0;tick<horizon;++tick) {
         disturbances(*world,scenario);
-        for(unsigned i=0;i<population;++i){before_hp[i]=world->actors[i].hp;px[i]=world->x[i];py[i]=world->y[i];}
+        for(unsigned i=0;i<smoke_population;++i){before_hp[i]=world->actors[i].hp;px[i]=world->x[i];py[i]=world->y[i];}
         world->step();result.step_ms+=world->metrics.totalMs;result.hits+=world->metrics.hits;result.heals+=world->metrics.heals;result.switches+=world->metrics.switches;result.collisions+=world->metrics.collisions;
-        for(unsigned i=0;i<population;++i){const auto& a=world->actors[i];result.damage+=std::max(0.f,before_hp[i]-a.hp);result.aid+=std::max(0.f,a.hp-before_hp[i]);result.path+=std::hypot(world->x[i]-px[i],world->y[i]-py[i]);const bool arrived=std::hypot(a.goal.x-world->x[i],a.goal.y-world->y[i])<3;result.goals+=arrived&&!was_at_goal[i];was_at_goal[i]=arrived;}
+        for(unsigned i=0;i<smoke_population;++i){const auto& a=world->actors[i];result.damage+=std::max(0.f,before_hp[i]-a.hp);result.aid+=std::max(0.f,a.hp-before_hp[i]);result.path+=std::hypot(world->x[i]-px[i],world->y[i]-py[i]);const bool arrived=std::hypot(a.goal.x-world->x[i],a.goal.y-world->y[i])<3;result.goals+=arrived&&!was_at_goal[i];was_at_goal[i]=arrived;}
         if(tick%120==0)valid &= world->valid();
     }
-    for(unsigned i=0;i<population;++i){result.health+=world->actors[i].hp;result.alive+=world->actors[i].hp>0;}
-    result.health/=population;result.alive/=population;
+    for(unsigned i=0;i<smoke_population;++i){result.health+=world->actors[i].hp;result.alive+=world->actors[i].hp>0;}
+    result.health/=smoke_population;result.alive/=smoke_population;
     result.world_digest=world->digest();result.memory_digest=adapter.digest();result.input_hash=audit.input_hash;result.decision_hash=audit.decision_hash;
     result.queries=audit.queries;result.correct=audit.correct;result.present=audit.present;result.false_matches=audit.false_matches;result.absent=audit.absent;result.correct_abstentions=audit.correct_abstentions;
     result.source_correct=audit.source_correct;result.source_queries=audit.source_queries;result.decisions=audit.decisions;result.influenced=audit.influenced;result.action_changes=audit.action_changes;result.rumors=audit.rumors;
-    result.false_belief_fraction=std::count(audit.false_believers.begin(),audit.false_believers.end(),true)/double(population);
-    result.relay_false_belief_fraction=std::count(audit.relay_false_believers.begin(),audit.relay_false_believers.end(),true)/double(population);
-    result.influenced_fraction=std::count(audit.influenced_actors.begin(),audit.influenced_actors.end(),true)/double(population);
+    result.false_belief_fraction=std::count(audit.false_believers.begin(),audit.false_believers.end(),true)/double(smoke_population);
+    result.relay_false_belief_fraction=std::count(audit.relay_false_believers.begin(),audit.relay_false_believers.end(),true)/double(smoke_population);
+    result.influenced_fraction=std::count(audit.influenced_actors.begin(),audit.influenced_actors.end(),true)/double(smoke_population);
     result.p50=experiment::quantile(audit.latency,.50);result.p95=experiment::quantile(audit.latency,.95);result.p99=experiment::quantile(audit.latency,.99);
     result.query_ns=audit.query_ns;result.update_ns=audit.update_ns;result.query_new=audit.query_new;result.update_new=audit.update_new;result.bloom_drops=audit.bloom_drops;result.duplicate_roots=audit.duplicate_roots;
-    result.valid=valid&&world->valid()&&result.resident<=budget*population;return result;
+    result.valid=valid&&world->valid()&&result.resident<=budget*smoke_population;return result;
 }
 bool replay_equal(const GameResult& a,const GameResult& b) {
     return a.world_digest==b.world_digest&&a.memory_digest==b.memory_digest&&a.input_hash==b.input_hash&&a.decision_hash==b.decision_hash&&a.queries==b.queries&&a.correct==b.correct&&a.influenced==b.influenced&&a.action_changes==b.action_changes&&a.health==b.health&&a.path==b.path&&a.damage==b.damage&&a.aid==b.aid;

@@ -7,19 +7,19 @@
     {
       "path": "include/fiber.hpp",
       "upstream_sha256": "0d811f1d5e73184263bbf1b547bc5c7997dbf48c752a426be0790c76379ee0db",
-      "adapted_sha256": "4c248ecfbb621044b77ee4d01a57a6989e0b1e1bd203ec76c912f3bbcd74c1b6",
+      "adapted_sha256": "0b1deb73e6d0a3cf25245ec1626b250858b4a8afad8db8e0733a3c1ef909eb01",
       "upstream_git_blob": "5c6bb4880f85d443cc91bb33d7823da6ee28f1e2"
     },
     {
       "path": "src/bank.cpp",
       "upstream_sha256": "6ad77e8a728588d398c9b6454e19d701fb4ffd6d4bc8002ed2179b6362f11996",
-      "adapted_sha256": "f6f502ebb9cd475ecb7f1de350e9a08a0e282efad800bfa0cb140454efae5eff",
+      "adapted_sha256": "bd5de75aa49ec4b3b036bbc73ad28ab0b568053bd126772dcd2262a94000fa6a",
       "upstream_git_blob": "d2cbd3de8768a202bfff13436c59f60496da356d"
     },
     {
       "path": "src/world.cpp",
       "upstream_sha256": "5f4e1dd9d629549b247728866916b46836f60495080d9967eee3e301bb56e67e",
-      "adapted_sha256": "ddd0b617c463fbc392e3dc26ecfd0306d87954828f88b52c55582f23f5530614",
+      "adapted_sha256": "ed4d3d64fa0f957b618d565c49f24df101da400141a26cc8fa6f77e7dab9b2dd",
       "upstream_git_blob": "e02233073ab86131a8e9e20d953dff88e789efcf"
     },
     {

@@ -33,6 +33,7 @@ struct Observation {
     float danger=0, need=0, health=1, aid=0, social=0, distance=1000;
     uint8_t cue=0; bool visible=false, blockedShot=false, critical=false;
     int enemy=-1, ally=-1; Vec clue{};
+    int recalledSubject=-1,recalledAction=-1; // perceived memory advice, never an attack permission
 };
 // Gate 02 owner-authorized adapter. This view contains perceived facts, never a World pointer.
 struct MemoryEvent {uint32_t root=0,tick=0;uint16_t subject=0,action=0,object=0,source=0;Vec at{};bool direct=true;int16_t polarity=1;};
@@ -40,6 +41,9 @@ struct Decision;
 struct MemoryHook {
     virtual ~MemoryHook()=default;
     virtual void begin(uint32_t tick)=0;
+    virtual bool parallelSafe() const {return false;}
+    virtual bool accepts(size_t, uint32_t, unsigned) {return true;}
+    virtual void reputation(size_t,size_t,uint32_t) {}
     virtual void truth(const MemoryEvent&) {} // evaluator only; never passed into Agent
     virtual void perceive(size_t observer,const MemoryEvent&,uint32_t received_tick)=0;
     virtual void adjust(size_t observer,uint32_t tick,Vec position,int contact,Observation&)=0;
@@ -95,11 +99,15 @@ class Workers {
     std::mutex mutex_; std::condition_variable wake_,done_;
     std::function<void(size_t,size_t)> job_;
     size_t count_=0,epoch_=0,remaining_=0; bool stop_=false;
+    std::array<double,32> elapsed_{},cpu_{};
 public:
     explicit Workers(unsigned count); ~Workers();
     Workers(const Workers&)=delete;
     void run(size_t,const std::function<void(size_t,size_t)>&);
     unsigned count() const { return unsigned(threads_.size()+1); }
+    const std::array<double,32>& elapsed() const {return elapsed_;}
+    const std::array<double,32>& cpu() const {return cpu_;}
+    size_t heapBytes()const{return threads_.capacity()*sizeof(std::thread);}
 };
 struct Site { Vec at; const char* name; uint8_t kind; };
 struct Building {int x=0,y=0,w=12,h=9,zone=0;Vec door{},bed{};int navX=0,navY=0;std::vector<uint16_t> flow;};
@@ -143,6 +151,8 @@ struct Input { float x=0,y=0; bool sprint=false,sneak=false; };
 struct Event { Vec at; uint32_t id=0,until=0; float strength=0; bool crime=false,reported=false; };
 struct Metrics {
     double gridMs=0,thinkMs=0,moveMs=0,commitMs=0,totalMs=0;
+    double perceptionCpuMs=0,queryCpuMs=0,decisionCpuMs=0,beginMs=0;
+    uint64_t scheduleSkipped=0;
     uint64_t decisions=0,ambiguous=0,safetyBlocks=0,held=0,switches=0,probes=0,capped=0;
     uint64_t collisions=0,hits=0,heals=0,rumors=0,arrivals=0;
     uint64_t nearActors=0,midActors=0,farActors=0,sleepers=0,socials=0;
@@ -160,15 +170,18 @@ class World {
     std::vector<uint32_t> order_,cursor_;
     std::vector<float> nextX_,nextY_,fearBefore_;
     std::vector<uint32_t> rumorBefore_;
-    struct Intent { int target=-1; float damage=0,heal=0; };
+    struct Intent { int target=-1; float damage=0,heal=0; int accusation=-1; };
     std::vector<Intent> intents_;
     std::vector<Metrics> local_;
+    void witnesses(Vec,float,bool,const std::function<void(size_t)>&);
     void grid(); void think(size_t,size_t); void move(size_t,size_t);void planLife(size_t);void updateEffects();void updateSandbox(float hours);
     int cell(float,float) const;
 public:
     Bank bank; Map map;
     MemoryHook* memoryHook=nullptr;
     bool memoryExperiment=false;
+    bool scaleInstrumentation=false;
+    std::array<double,32> thinkWorkerMs{},moveWorkerMs{},thinkWorkerCpuMs{},moveWorkerCpuMs{};
     std::vector<float> x,y,vx,vy;
     std::vector<Actor> actors;
     Player player; Input input; Metrics metrics;
@@ -196,6 +209,7 @@ public:
     int nearestActor(Vec,float distance=8) const;
     bool valid() const; uint64_t digest() const; size_t bytes() const;
     unsigned workers() const {return workers_.count();}
+    unsigned senseInterval(size_t i) const;
     float hour() const {return float((int64_t(tick%43200)+timeOffset+14400+4320000)%43200)/1800.f;}
 };
 struct BenchmarkOptions { size_t agents=4096; unsigned workers=1; uint32_t seed=41917; int ticks=600,warmup=120; bool fullAI=false,lodEnabled=true; Mode mode=Mode::Exploratory; std::string output; };

@@ -1,0 +1,141 @@
+# SCALE VALIDATION — frozen execution contract, 2026-10-18
+
+I own the scheduler/memory experiment in this pass. We measure what our NPCs can
+actually perceive, remember and do in the native world. The founder's earlier
+Gate 02 is a functional smoke experiment; its files and NO-GO remain unchanged.
+This addition is not a claim of improved game AI or emergence.
+
+## Mechanism and responsibility
+
+The production Euler Phase Core and associative-memory kernels are unchanged.
+`scale.cpp` uses the same `Agent::recall`, bounded compressed stores and frozen
+calibration. Native OUT FIBER owns the only world, action gates, movement and commit.
+Its real Workers pool runs disjoint actor ranges. Memory callbacks are actor-owned
+during think; perception delivery, transport and inter-agent consequences run after
+worker barriers on the calling thread. A shadow Mind has no write path to the world.
+The original OUT FIBER checkout and Unity project remain untouched.
+
+World populations: **256, 4096, 16384**. Entity IDs stay full uint16 IDs; no modulo
+population aliases. Each NPC admits at most **32 observed identities per 600-tick
+window**, charged to its model. No slot reuse until both the identity map and memory
+expire. Recency chooses at most **8 identities**, yielding at most **24 subject/action
+candidates plus 8 provenance candidates**. Source and object use the same bounded,
+explicit identity map. Memory cannot inspect outgoing transport or evaluator data.
+Admission failures, overwritten cues, missing candidates and retrieval failures are
+separate outcomes. The historical 16-agent fixture is a runner default, not a model
+array size or search bound.
+
+All methods have the same **4096-byte/NPC episodic-model cap**, including node objects,
+identity IDs/recency, query cues, transport, shared codebook and fixed tables. Dimension
+selection retains the prior resource rule: largest power of two from 4 to 1024 that
+fits complete allocation capacities; direct storage spends saved dictionary space on
+records. The original history fields are inside Actor and charged in world bytes for
+every method. Stock retains its native recent events/clue/history; other methods turn
+that history off consistently. Stock is an original-policy reference with different
+history semantics, not an interchangeable exact semantic-memory implementation.
+Vector capacities are charged; allocator headers and OS thread stacks are visible only
+in process memory, not a claimed exact per-agent heap bill.
+
+Methods: original Fiber, exact direct indexed, XOR majority, Euler Residual8; additional
+Phase4 and muted Euler. Muted receives the same perception and transport, retains the
+same physics/LOD/movement code, and cannot retrieve memory. Different actions can
+subsequently change trajectories. Same-state shadow decisions supplement the separate
+muted runs; behavior change alone is not a quality score.
+
+## Native workload and fixed scenarios
+
+No HTML, browser, Actions or fake world. Release x64, native map/navigation, collisions,
+needs, schedules, attacks, healing, sleep and social meetings. Full-AI is off and distance
+LOD is on: native near/mid/far cognitive cadence 6/30/240 ticks, sleeping 120; movement
+cadence is native 1/4/30 (sleep 60). The event sensor uses the same cognition schedule.
+Spatial event delivery uses the native grid rebuilt after position commit, with exact
+distance and visual line-of-sight tests. Audible testimony retains the native 12-unit
+hearing radius. Local contacts for relay must pass line of sight; transport uses the
+last contact no older than 6 ticks, three hops and 18-tick packet life. This is a recent
+contact model, not a continuous acoustic/visibility simulation between contacts.
+
+The populated world retains native initialization and life policy outside one 12-NPC
+encounter cohort on a verified walkable patch near the town. That cohort has one
+bandit and eleven villagers, with no prescribed actions. At cycle ticks 90/900, the
+surviving bandit is relocated to the woods/back to the encounter patch: a scripted
+departure/re-encounter circumstance, not a scripted decision or synthetic damage.
+No dead actor is revived. Damage still requires native decision and interaction.
+Every 1800 ticks,
+eight actual speakers can make audible claims; 60 ticks later distinct evidence roots
+retract the same relation, and 720 ticks later old claims recirculate. Speakers speak
+from their actual positions. The scenario specifies testimony, never an NPC action.
+Actual damage/aid comes only from native interaction commits. World truth and observed
+testimony remain distinct. Signed contradiction, duplicate circulation, expiry and
+repeat identity encounters are counted. REPORT with recalled harm records an accusation
+through the same serial native commit, updating the NPC's existing grudge/bond trust.
+This common adapter consequence applies equally to direct/XOR/Euler; it does not grant
+permission to attack an invisible subject. It is not a learned reputation model.
+
+## Execution matrix (freeze before confirmation)
+
+Development seed 41000 is excluded from measured results. Confirmation:
+
+* Seed 42001: 1800 ticks for each population, six methods, 1/4/8 actual workers;
+  independently repeat each 4-worker case. Compare full world, memory, sensory-input
+  and decision digests across worker counts and repeats. This is a one-game-hour
+  concurrency/performance comparison, not a full-day race proof.
+* Seed 42002: 43200 ticks, each population and all six methods, four workers. Native
+  clock: 43200 ticks = one game day = 720 simulated seconds. Record the 36000-tick
+  prefix (600 seconds / 10 minutes) and full day. Prefixes are dependent checkpoints,
+  not independent replications.
+* Seed 42003: optional 129600 ticks (three game days), direct/Residual8/muted at each
+  population, four workers. A separate 900-second wall budget applies only to these
+  optional runs. Start an episode only when 1.25 times its projected cost (three times
+  the measured full-day cost) fits the remaining optional budget. Otherwise record
+  NOT RUN with measured projection and remaining budget. No shortening a run into PASS.
+
+One process at a time, to avoid benchmarking competing simulations. No tuning after
+this freeze; a code fix invalidates affected rows and requires a separately identified
+revision. Existing summaries are never overwritten. The runner records planned NOT RUN
+rows before execution and verifies hashes of every historical result afterwards.
+
+## Outcomes and boundaries
+
+Risk-response opportunity: an NPC actually witnessed recent physical harm to its own
+team (at most 300 ticks old in the current memory window), has no currently visible
+enemy, and reaches its 30-tick recall schedule. The evaluator tests this independently
+of the current query cue, so overwriting that cue is a measured failure. Investigate,
+Report, Flee or Engage count as responding; Routine/Aid count as a missed risk response.
+This declared gameplay task is not an oracle for the globally optimal action.
+
+Useful recall requires physically supported harm, a risk-response opportunity and an
+actual action change toward a response. False accusations are harm-based Report or
+Investigate decisions driven by recalled danger without physical support; false
+reputation commits additionally count actual erroneous grudge/trust changes. Wrong
+attacks count committed same-team damage, separately from false accusations. We retain
+raw wrong/missed cases; no change of behavior is labelled an advantage.
+
+Perceived semantic correctness and source correctness use an external exact signed
+evidence index, with root deduplication and window expiry. It is unavailable to Node.
+The bounded evaluator risk-history ring has 128 harmful/aid events per observer/window;
+any eviction makes risk-opportunity coverage incomplete and is explicitly reported.
+Actual harmful/aid commits, observations and example decisions are saved for audit.
+
+Per-tick p50/p95/p99 cover total, spatial grid, think, perception, memory adapter/query,
+decision, movement, commit, memory begin and exact memory store time. Parallel inner
+stages are sums of actor elapsed durations, not additive wall-clock phases. Actual
+OS thread CPU totals (GetThreadTimes, coarse Windows accounting) and active wall time
+are separate. Exact memory-query latency has a power-of-two nanosecond histogram;
+update/query allocations are separate from whole-tick allocations, which include
+the evaluator. Total tick timings include evaluator, ownership checks, shadow-policy
+and causal-event trace overhead; uninstrumented production frame cost is NOT RUN.
+The external scenario and tick-CSV write are outside the native tick timer.
+
+Record actual decisions, LOD schedule skips, missed event observations due to sensor
+cadence, scan caps, memory admission losses, bytes for world/model/shared dictionary,
+process working set/private bytes and evaluator estimate. Scan caps do not reveal the
+exact number of otherwise visible entities omitted by a capped search; that count is
+NOT MEASURED. Thread ownership checks and deterministic results test concrete failures;
+a ThreadSanitizer proof is NOT RUN (this Windows MSVC toolchain has no TSan runtime).
+RSS includes instrumentation; independent replication, learned credibility, active
+ragdoll and universal emergence claims are outside this experiment.
+
+## Recorded results
+
+NOT RUN until native runs finish. `results/gate02_scale` is separate from the immutable
+`results/gate02`. SCALE completion and the old empirical NO-GO are separate statuses.

@@ -55,18 +55,18 @@ void calibrate(const std::filesystem::path& output) {
     if(!csv||!raw)throw std::runtime_error("Calibration write failed");
 }
 int isolation(bool mutate) {
-    auto world=std::make_unique<fiber::World>(population,99991,1);setup(*world,0);
+    auto world=std::make_unique<fiber::World>(smoke_population,99991,1);setup(*world,0);
     Audit audit;Adapter adapter(99991,Backend::Residual,0,4096,&audit,.2);world->memoryHook=&adapter;world->memoryExperiment=true;
     const auto center=world->map.sites[0].at;
     world->perceiveAction(1,2,0,{center.x+200,center.y+100});
     if(mutate)adapter.perceive(0,{123,0,1,0,2,0,{center.x+200,center.y+100},true},0);
-    bool hidden=true;for(unsigned i=0;i<population;++i)hidden &= adapter.memory(i).summary().events==0;
+    bool hidden=true;for(unsigned i=0;i<smoke_population;++i)hidden &= adapter.memory(i).summary().events==0;
     const bool evaluator_saw=!audit.physical.empty();
     world->perceiveAction(1,2,0,{world->x[0],world->y[0]});
-    bool witnessed=false;for(unsigned i=0;i<population;++i)witnessed |= adapter.memory(i).summary().events>0;
+    bool witnessed=false;for(unsigned i=0;i<smoke_population;++i)witnessed |= adapter.memory(i).summary().events>0;
     Codec codec(64,333);Agent muted(codec,Backend::Muted,4096);
     Fact fact{{1,0,2,3,0,5},111,1,1};muted.memory.store(fact);muted.cue={2,3,0,{},1};
-    const bool transport_cannot_answer=!muted.recall(population,false,.1).accepted;
+    const bool transport_cannot_answer=!muted.recall(smoke_population,false,.1).accepted;
     bool valid=hidden&&evaluator_saw&&witnessed&&transport_cannot_answer;
     std::cout<<"PERCEPTION ISOLATION "<<(valid?"PASS":"FAIL")<<" hidden="<<hidden<<" evaluator_truth="<<evaluator_saw<<" witnessed="<<witnessed<<" muted="<<transport_cannot_answer<<'\n';return valid?0:1;
 }
@@ -144,8 +144,8 @@ void report(const std::filesystem::path& output,const std::vector<GameResult>& r
     bool used=false,patterns=false;for(const auto& r:rows){used|=r.backend==Backend::Residual&&r.action_changes>0;patterns|=r.backend==Backend::Residual&&r.scenario==3&&r.false_belief_fraction>=.5&&r.relay_false_belief_fraction>=.25;}
     const char* empirical=seeds<30?"NOT RUN":(go&&algebra&&implementation&&isolated?"GO":"NO-GO");
     txt<<"PERCEPTION ISOLATION "<<(verification.empty()?"NOT RUN":isolated?"PASS":"FAIL")<<"\nMEMORY RETRIEVAL MEASURED (see frozen-perception recall and errors)\n";
-    json<<"{\"schema\":2,\"gate01_preserved\":true,\"algebra\":\""<<(math.empty()?"NOT RUN":algebra?"PASS":"FAIL")<<"\",\"superposition_implementation\":\""<<(tests.empty()?"NOT RUN":implementation?"PASS":"FAIL")<<"\",\"baseline_parity\":\""<<(parity?"PASS":"FAIL")<<"\",\"behavior_used_memory\":"<<(used?"true":"false")<<",\"behavioral_advantage\":\""<<empirical<<"\",\"emergent_effect\":\""<<(patterns?"EXPLORATORY":"NOT OBSERVED")<<"\",\"empirical\":\""<<empirical<<"\",\"compiler\":\""<<OUT_COMPILER<<"\",\"build\":\""<<OUT_BUILD<<"\",\"first_seed\":"<<start<<",\"seeds\":"<<seeds<<",\"population\":"<<population<<",\"ticks\":"<<horizon<<",\"game_rows\":"<<rows.size()<<",\"hardware\":"<<(machine.empty()?"null":machine)<<",\"math\":"<<(math.empty()?"null":math)<<",\"superposition_tests\":"<<(tests.empty()?"null":tests)<<",\"strongest_control\":\""<<backend_names[control]<<"\",\"paired_health_delta\":{"<<"\"mean\":"<<difference.mean<<",\"conservative_low\":"<<difference.lo<<",\"conservative_high\":"<<difference.hi<<"},\"groups\":[";
-    txt<<"OUT EULER PHASE CORE — GATE 02\nALGEBRA "<<(math.empty()?"NOT RUN":algebra?"PASS":"FAIL")<<"\nSUPERPOSITION IMPLEMENTATION "<<(tests.empty()?"NOT RUN":implementation?"PASS":"FAIL")<<"\nBASELINE PARITY "<<(parity?"PASS":"FAIL")<<"\nBEHAVIORAL ADVANTAGE "<<empirical<<"\nEMERGENT EFFECT "<<(patterns?"EXPLORATORY":"NOT OBSERVED")<<"\nEMPIRICAL "<<empirical<<"\nCompiler "<<OUT_COMPILER<<" "<<OUT_BUILD<<"\nSeeds "<<start<<".."<<start+seeds-1<<"; population="<<population<<"; ticks="<<horizon<<"; rows="<<rows.size()<<"\nHardware "<<(machine.empty()?"NOT RUN":machine)<<"\nStrongest primary control: "<<backend_names[control]<<"\nResidual Euler minus control terminal health: "<<difference.mean<<" ["<<difference.lo<<", "<<difference.hi<<"] conservative paired interval.\n";
+    json<<"{\"schema\":2,\"gate01_preserved\":true,\"algebra\":\""<<(math.empty()?"NOT RUN":algebra?"PASS":"FAIL")<<"\",\"superposition_implementation\":\""<<(tests.empty()?"NOT RUN":implementation?"PASS":"FAIL")<<"\",\"baseline_parity\":\""<<(parity?"PASS":"FAIL")<<"\",\"behavior_used_memory\":"<<(used?"true":"false")<<",\"behavioral_advantage\":\""<<empirical<<"\",\"emergent_effect\":\""<<(patterns?"EXPLORATORY":"NOT OBSERVED")<<"\",\"empirical\":\""<<empirical<<"\",\"compiler\":\""<<OUT_COMPILER<<"\",\"build\":\""<<OUT_BUILD<<"\",\"first_seed\":"<<start<<",\"seeds\":"<<seeds<<",\"population\":"<<smoke_population<<",\"ticks\":"<<horizon<<",\"game_rows\":"<<rows.size()<<",\"hardware\":"<<(machine.empty()?"null":machine)<<",\"math\":"<<(math.empty()?"null":math)<<",\"superposition_tests\":"<<(tests.empty()?"null":tests)<<",\"strongest_control\":\""<<backend_names[control]<<"\",\"paired_health_delta\":{"<<"\"mean\":"<<difference.mean<<",\"conservative_low\":"<<difference.lo<<",\"conservative_high\":"<<difference.hi<<"},\"groups\":[";
+    txt<<"OUT EULER PHASE CORE — GATE 02\nALGEBRA "<<(math.empty()?"NOT RUN":algebra?"PASS":"FAIL")<<"\nSUPERPOSITION IMPLEMENTATION "<<(tests.empty()?"NOT RUN":implementation?"PASS":"FAIL")<<"\nBASELINE PARITY "<<(parity?"PASS":"FAIL")<<"\nBEHAVIORAL ADVANTAGE "<<empirical<<"\nEMERGENT EFFECT "<<(patterns?"EXPLORATORY":"NOT OBSERVED")<<"\nEMPIRICAL "<<empirical<<"\nCompiler "<<OUT_COMPILER<<" "<<OUT_BUILD<<"\nSeeds "<<start<<".."<<start+seeds-1<<"; population="<<smoke_population<<"; ticks="<<horizon<<"; rows="<<rows.size()<<"\nHardware "<<(machine.empty()?"NOT RUN":machine)<<"\nStrongest primary control: "<<backend_names[control]<<"\nResidual Euler minus control terminal health: "<<difference.mean<<" ["<<difference.lo<<", "<<difference.hi<<"] conservative paired interval.\n";
     bool first=true;
     for(std::size_t budget:{4096u,1024u})for(unsigned scenario=0;scenario<8;++scenario)for(unsigned method=0;method<9;++method) {
         auto sample=group_values(rows,scenario,method,0,budget);if(sample.empty())continue;
@@ -179,7 +179,7 @@ GameResult replay_frozen(const FrozenStream& stream,unsigned seed,unsigned scena
             experiment::hash_value(audit.decision_hash,static_cast<std::uint64_t>(b.relation.index+1));experiment::hash_value(audit.decision_hash,static_cast<std::uint64_t>(b.source.index+1));
         }
     }
-    GameResult r;r.seed=seed;r.scenario=scenario;r.backend=backend;r.budget_per_npc=4096;r.dimensions=adapter.dimensions();r.resident=adapter.bytes();r.input_hash=audit.input_hash;r.memory_digest=adapter.digest();r.decision_hash=audit.decision_hash;r.queries=audit.queries;r.correct=audit.correct;r.present=audit.present;r.false_matches=audit.false_matches;r.absent=audit.absent;r.correct_abstentions=audit.correct_abstentions;r.source_queries=audit.source_queries;r.source_correct=audit.source_correct;r.query_new=audit.query_new;r.update_new=audit.update_new;r.valid=r.resident<=4096*population;r.p50=experiment::quantile(times,.5);r.p95=experiment::quantile(times,.95);r.p99=experiment::quantile(times,.99);return r;
+    GameResult r;r.seed=seed;r.scenario=scenario;r.backend=backend;r.budget_per_npc=4096;r.dimensions=adapter.dimensions();r.resident=adapter.bytes();r.input_hash=audit.input_hash;r.memory_digest=adapter.digest();r.decision_hash=audit.decision_hash;r.queries=audit.queries;r.correct=audit.correct;r.present=audit.present;r.false_matches=audit.false_matches;r.absent=audit.absent;r.correct_abstentions=audit.correct_abstentions;r.source_queries=audit.source_queries;r.source_correct=audit.source_correct;r.query_new=audit.query_new;r.update_new=audit.update_new;r.valid=r.resident<=4096*smoke_population;r.p50=experiment::quantile(times,.5);r.p95=experiment::quantile(times,.95);r.p99=experiment::quantile(times,.99);return r;
 }
 void run(const std::filesystem::path& output,const Thresholds& thresholds,unsigned start,unsigned seeds,bool smoke) {
     std::filesystem::create_directories(output/"traces");

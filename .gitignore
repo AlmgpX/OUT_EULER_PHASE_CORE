@@ -4,3 +4,7 @@
 /build-gate02/
 /results/gate02/history/
 /results/gate02_development/
+
+/results/gate02_scale_development/
+
+__pycache__/

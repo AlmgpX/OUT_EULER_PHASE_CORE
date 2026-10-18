@@ -130,7 +130,8 @@ void World::think(size_t begin,size_t end){
         a.lod=uint8_t(!lodEnabled||fullAI||playerDistance2<80*80?0:playerDistance2<260*260?1:2);
         bool sleeping=a.life==Sleep&&std::abs(x[i]-a.homeAt.x)+std::abs(y[i]-a.homeAt.y)<2;
         uint32_t interval=fullAI?1:sleeping?120:a.lod==0?6:a.lod==1?30:240;
-        if((tick+uint32_t(i))%interval!=0)continue;
+        if((tick+uint32_t(i))%interval!=0){m.scheduleSkipped++;continue;}
+        auto phaseStart=scaleInstrumentation?Clock::now():Clock::time_point{};
         auto remember=[&](uint32_t id){if(memoryExperiment||!id||std::find(a.recentEvents.begin(),a.recentEvents.end(),id)!=a.recentEvents.end())return;a.recentEvents[a.eventHead++%4]=id;a.rumor=id;m.rumors++;};
         Observation o;o.health=a.hp/100;o.need=std::max(a.hunger,std::max(a.thirst,a.fatigue));o.critical=a.hp<34;
         int cx=int(x[i]/8),cy=int(y[i]/8);float enemyDist=24*24,allyDist=20*20,alarm=0;int social=0,probes=0,friendId=-1;
@@ -166,10 +167,17 @@ void World::think(size_t begin,size_t end){
         }
         if(memoryExperiment&&!o.visible)o.enemy=-1;
         if(memoryExperiment&&o.ally>=0&&!map.line({x[i],y[i]},{x[o.ally],y[o.ally]})){o.ally=-1;o.aid=0;}
+        if(scaleInstrumentation)m.perceptionCpuMs+=ms(phaseStart);
         const auto raw=o;
+        phaseStart=scaleInstrumentation?Clock::now():Clock::time_point{};
         auto shadow_mind=a.mind;
         const auto shadow=memoryHook?bank.decide(shadow_mind,raw,Role(a.role),clamp(a.courage+a.drunk*.1f-a.stress*.2f),a.affinity,seed,uint32_t(i),tick,mode):Decision{};
+        if(scaleInstrumentation)m.decisionCpuMs+=ms(phaseStart);
+        phaseStart=scaleInstrumentation?Clock::now():Clock::time_point{};
+        if(scaleInstrumentation&&friendId>=0&&!map.line({x[i],y[i]},{x[friendId],y[friendId]}))friendId=-1;
         if(memoryHook)memoryHook->adjust(i,tick,{x[i],y[i]},friendId,o);
+        if(scaleInstrumentation)m.queryCpuMs+=ms(phaseStart);
+        phaseStart=scaleInstrumentation?Clock::now():Clock::time_point{};
         if(memoryExperiment&&!o.visible&&o.cue==1)a.clue=o.clue;
         if(memoryExperiment){a.lastSeen=0;a.rumor=0;a.recentEvents.fill(0);a.mind.eventId=0;}
         int old=a.mind.action;auto decision=bank.decide(a.mind,o,Role(a.role),clamp(a.courage+a.drunk*.1f-a.stress*.2f),a.affinity,seed,uint32_t(i),tick,mode);
@@ -184,10 +192,12 @@ void World::think(size_t begin,size_t end){
         case Flee:{Vec d=normalized({x[i]-enemy.x,y[i]-enemy.y});if(o.enemy<0)d=normalized({x[i]-a.clue.x,y[i]-a.clue.y});a.goal={clamp(x[i]+d.x*22,4,Width-4),clamp(y[i]+d.y*22,4,Height-4)};break;}
         case Report:a.goal=map.sites[a.team?6:3].at;break;
         }
+        if(scaleInstrumentation)m.decisionCpuMs+=ms(phaseStart);
         if(memoryHook)memoryHook->decided(i,tick,{x[i],y[i]},raw,o,decision,a.goal);
         // Applying interactions after the parallel phases keeps results independent of worker count.
         if(decision.action==Engage&&o.enemy>=0&&o.distance<2.8f&&(tick+uint32_t(i))%30==0){intents_[i]={o.enemy,7.f,0};}
         if(decision.action==Aid&&o.ally>=0&&allyDist<9&&(tick+uint32_t(i))%12==0)intents_[i]={o.ally,0,4.f};
+        if(scaleInstrumentation&&decision.action==Report&&o.recalledAction==0&&o.recalledSubject>=0&&o.recalledSubject<int(actors.size())&&o.recalledSubject!=int(i))intents_[i].accusation=o.recalledSubject;
     }
 }
 void World::move(size_t begin,size_t end){
@@ -246,18 +256,22 @@ void World::move(size_t begin,size_t end){
     }
 }
 void World::step(){
-    if(memoryHook){if(workers()!=1)throw std::logic_error("Gate 02 hook requires serial native world commits");memoryHook->begin(tick);}
-    auto total=Clock::now();metrics={};std::fill(local_.begin(),local_.end(),Metrics{});std::fill(intents_.begin(),intents_.end(),Intent{});
+    auto total=Clock::now();metrics={};
+    if(memoryHook){if(workers()!=1&&!memoryHook->parallelSafe())throw std::logic_error("This memory hook requires serial execution");auto begin=Clock::now();memoryHook->begin(tick);metrics.beginMs=ms(begin);}
+    std::fill(local_.begin(),local_.end(),Metrics{});std::fill(intents_.begin(),intents_.end(),Intent{});
     for(size_t i=0;i<actors.size();i++){fearBefore_[i]=actors[i].mind.fear;rumorBefore_[i]=actors[i].rumor;}
     auto start=Clock::now();grid();metrics.gridMs=ms(start);
-    start=Clock::now();workers_.run(actors.size(),[this](size_t a,size_t b){think(a,b);});metrics.thinkMs=ms(start);
-    start=Clock::now();workers_.run(actors.size(),[this](size_t a,size_t b){move(a,b);});metrics.moveMs=ms(start);
+    start=Clock::now();workers_.run(actors.size(),[this](size_t a,size_t b){think(a,b);});metrics.thinkMs=ms(start);thinkWorkerMs=workers_.elapsed();thinkWorkerCpuMs=workers_.cpu();
+    start=Clock::now();workers_.run(actors.size(),[this](size_t a,size_t b){move(a,b);});metrics.moveMs=ms(start);moveWorkerMs=workers_.elapsed();moveWorkerCpuMs=workers_.cpu();
     start=Clock::now();x.swap(nextX_);y.swap(nextY_);
+    if(scaleInstrumentation)grid(); // authoritative committed positions for spatial event delivery
     for(size_t i=0;i<actors.size();i++){
+        if(intents_[i].accusation>=0){auto& a=actors[i];const int accused=intents_[i].accusation;a.grudge=accused;auto& bond=a.bonds[hash(uint32_t(accused))%a.bonds.size()];if(bond.peer!=accused)bond={accused,0,0};bond.trust=int16_t(std::max(-100,int(bond.trust)-1));if(memoryHook)memoryHook->reputation(i,size_t(accused),tick);}
         auto& intent=intents_[i];if(intent.target>=0){if(intent.target==int(actors.size())){player.hp=std::max(0.f,player.hp-intent.damage);metrics.hits+=intent.damage>0;if(intent.damage>0)bleed(player.at,intent.damage,hash(seed,tick,uint32_t(i)));}
             else if(intent.target<int(actors.size())){auto& to=actors[intent.target];if(to.hp>0){const float before=to.hp;to.hp=clamp(to.hp-intent.damage+intent.heal,0,100);if(to.hp<before)perceiveAction(uint16_t(i),uint16_t(intent.target),0,{x[intent.target],y[intent.target]});if(to.hp>before)perceiveAction(uint16_t(i),uint16_t(intent.target),1,{x[intent.target],y[intent.target]});metrics.hits+=intent.damage>0;metrics.heals+=intent.heal>0;if(intent.damage>0){bleed({x[intent.target],y[intent.target]},intent.damage,hash(seed,tick,uint32_t(i)));to.stress=clamp(to.stress+.02f);}if(to.hp<=0){int c=cell(x[intent.target],y[intent.target]);for(uint32_t k=offsets_[c];k<offsets_[c+1]&&k<offsets_[c]+64;k++){auto j=order_[k];if(actors[j].hp<=0||actors[j].team!=to.team)continue;bool friendLost=false;for(auto& bond:actors[j].bonds)if(bond.peer==intent.target&&bond.trust>0)friendLost=true;actors[j].stress=clamp(actors[j].stress+.08f);if(friendLost){actors[j].grief=clamp(actors[j].grief+.6f);actors[j].sanity=clamp(actors[j].sanity-.06f,.1f,1);}}}}}}
         if(memoryHook&&tick%120==0&&std::hypot(actors[i].goal.x-x[i],actors[i].goal.y-y[i])<3)perceiveAction(uint16_t(i),uint16_t(i),2,{x[i],y[i]});
         auto& m=local_[i];metrics.decisions+=m.decisions;metrics.ambiguous+=m.ambiguous;metrics.safetyBlocks+=m.safetyBlocks;metrics.held+=m.held;metrics.switches+=m.switches;metrics.probes+=m.probes;metrics.capped+=m.capped;metrics.collisions+=m.collisions;metrics.rumors+=m.rumors;metrics.arrivals+=m.arrivals;
+        metrics.perceptionCpuMs+=m.perceptionCpuMs;metrics.queryCpuMs+=m.queryCpuMs;metrics.decisionCpuMs+=m.decisionCpuMs;metrics.scheduleSkipped+=m.scheduleSkipped;
         metrics.socials+=m.socials;if(actors[i].hp>0){if(actors[i].lod==0)metrics.nearActors++;else if(actors[i].lod==1)metrics.midActors++;else metrics.farActors++;if(actors[i].life==Sleep&&std::abs(x[i]-actors[i].homeAt.x)+std::abs(y[i]-actors[i].homeAt.y)<2)metrics.sleepers++;}
         if(actors[i].role==Guard&&actors[i].mind.eventId)for(auto& event:events)if(event.id==actors[i].mind.eventId&&event.crime&&!event.reported){event.reported=true;wanted=std::min(100.f,wanted+15);}
     }
@@ -271,22 +285,31 @@ void World::step(){
     }
     updateEffects();if(tick%60==0)updateSandbox(1.f/30);wanted=std::max(0.f,wanted-.002f*Dt);tick++;metrics.commitMs=ms(start);metrics.totalMs=ms(total);
 }
+unsigned World::senseInterval(size_t i) const {
+    const auto& a=actors[i];const float dx=x[i]-player.at.x,dy=y[i]-player.at.y;
+    const unsigned lod=!lodEnabled||fullAI||dx*dx+dy*dy<80*80?0:dx*dx+dy*dy<260*260?1:2;
+    const bool sleeping=a.life==Sleep&&std::abs(x[i]-a.homeAt.x)+std::abs(y[i]-a.homeAt.y)<2;
+    return fullAI?1:sleeping?120:lod==0?6:lod==1?30:240;
+}
+void World::witnesses(Vec at,float radius,bool line,const std::function<void(size_t)>& emit){
+    auto visit=[&](size_t i){if(actors[i].hp>0&&std::hypot(x[i]-at.x,y[i]-at.y)<=radius&&(!line||map.line({x[i],y[i]},at))&&memoryHook->accepts(i,tick,senseInterval(i)))emit(i);};
+    if(!scaleInstrumentation){for(size_t i=0;i<actors.size();++i)visit(i);return;}
+    const int minX=std::max(0,int((at.x-radius)/8)),maxX=std::min(GridW-1,int((at.x+radius)/8));
+    const int minY=std::max(0,int((at.y-radius)/8)),maxY=std::min(GridH-1,int((at.y+radius)/8));
+    for(int yy=minY;yy<=maxY;++yy)for(int xx=minX;xx<=maxX;++xx){const int c=yy*GridW+xx;for(uint32_t k=offsets_[c];k<offsets_[c+1];++k)visit(order_[k]);}
+}
 void World::perceiveAction(uint16_t subject,uint16_t object,uint16_t action,Vec at){
     if(!memoryHook)return;
     memoryHook->truth({hash(seed,tick,uint32_t(subject)*4+action,0xFACE),tick,subject,action,object,0,at,true});
-    for(size_t witness=0;witness<actors.size();++witness)if(actors[witness].hp>0){
-        const Vec from{x[witness],y[witness]};
-        if(std::hypot(from.x-at.x,from.y-at.y)<=20&&map.line(from,at)){
-            const uint32_t root=hash(seed,tick,uint32_t(subject)*4+action,uint32_t(witness));
-            memoryHook->perceive(witness,{root,tick,subject,action,object,uint16_t(witness),at,true},tick);
-        }
-    }
+    witnesses(at,20,true,[&](size_t witness){
+        const uint32_t root=hash(seed,tick,uint32_t(subject)*4+action,uint32_t(witness));
+        memoryHook->perceive(witness,{root,tick,subject,action,object,uint16_t(witness),at,true},tick);
+    });
 }
 void World::announce(uint16_t speaker,uint16_t subject,uint16_t object,uint16_t action,uint32_t claim,uint32_t claimTick,Vec claimAt,int16_t polarity){
     if(!memoryHook||speaker>=actors.size()||actors[speaker].hp<=0)return;
     Vec at{x[speaker],y[speaker]};
-    for(size_t listener=0;listener<actors.size();++listener)if(actors[listener].hp>0&&std::hypot(x[listener]-at.x,y[listener]-at.y)<=12)
-        memoryHook->perceive(listener,{claim,claimTick,subject,action,object,speaker,claimAt,false,polarity},tick);
+    witnesses(at,12,false,[&](size_t listener){memoryHook->perceive(listener,{claim,claimTick,subject,action,object,speaker,claimAt,false,polarity},tick);});
 }
 void World::signal(Vec at,float strength,bool crime){auto& e=events[nextEvent%events.size()];e={at,nextEvent++,tick+360,clamp(strength,.1f,3),crime,false};}
 int World::nearestActor(Vec p,float distance)const{int best=-1;float d=distance*distance;for(size_t i=0;i<actors.size();i++)if(actors[i].hp>0){float dx=x[i]-p.x,dy=y[i]-p.y,q=dx*dx+dy*dy;if(q<d){d=q;best=int(i);}}return best;}
@@ -306,5 +329,5 @@ uint64_t World::digest()const{
     for(auto& p:projects){number(p.at.x);number(p.at.y);number(p.growth);add(p.kind);add(p.active);add(p.watered);}for(auto n:stockpile)add(uint32_t(n));
     number(player.hp);number(player.at.x);number(player.at.y);number(player.stamina);number(player.hunger);number(player.thirst);number(player.warmth);number(player.cooldown);add(player.food);add(player.water);add(player.gold);add(player.herbs);add(player.quest);add(player.sneaking);for(auto n:player.bag)add(uint32_t(n));for(auto n:player.quests)add(n);for(auto n:player.reputation)add(uint32_t(n));add(player.renown);return h;
 }
-size_t World::bytes()const{size_t navigation=map.tiles.capacity()+map.buildings.capacity()*sizeof(Building);for(auto& f:map.flow)navigation+=f.capacity()*sizeof(uint16_t);for(auto& h:map.buildings)navigation+=h.flow.capacity()*sizeof(uint16_t);return navigation+sizeof(*this)+actors.capacity()*sizeof(Actor)+(x.capacity()+y.capacity()+vx.capacity()+vy.capacity()+nextX_.capacity()+nextY_.capacity()+fearBefore_.capacity())*sizeof(float)+(order_.capacity()+cursor_.capacity()+rumorBefore_.capacity())*sizeof(uint32_t)+intents_.capacity()*sizeof(Intent)+local_.capacity()*sizeof(Metrics);}
+size_t World::bytes()const{size_t navigation=map.tiles.capacity()+map.buildings.capacity()*sizeof(Building);for(auto& f:map.flow)navigation+=f.capacity()*sizeof(uint16_t);for(auto& h:map.buildings)navigation+=h.flow.capacity()*sizeof(uint16_t);return navigation+sizeof(*this)+workers_.heapBytes()+actors.capacity()*sizeof(Actor)+(x.capacity()+y.capacity()+vx.capacity()+vy.capacity()+nextX_.capacity()+nextY_.capacity()+fearBefore_.capacity())*sizeof(float)+(order_.capacity()+cursor_.capacity()+rumorBefore_.capacity())*sizeof(uint32_t)+intents_.capacity()*sizeof(Intent)+local_.capacity()*sizeof(Metrics);}
 }
