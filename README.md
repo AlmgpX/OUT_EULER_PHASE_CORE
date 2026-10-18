@@ -117,6 +117,21 @@ Reproduce with `VERIFY_EULER_PHASE_SCALE.cmd`, then
 `VERIFY_EULER_PHASE_RUNTIME.cmd -EvidenceDirectory <new-primary-results-folder>`.
 The [execution contract](gate02/SCALE_VALIDATION.md) defines measurement boundaries.
 
+## Gate 03 — exact mathematical bases
+
+Concept author: **Alex Merqury**. The isolated [Gate 03 prototypes](gate03/README.md)
+implement exact bounded `Z[1/2,phi,zeta12]` arithmetic, rational physical dimensions
+and action normalization, followed by compositional-memory tests. Original texts
+and all five reference images are byte-preserved with SHA256.
+
+[Measured results](results/gate03_20261018T090342422/GATE03_RESULTS.md): 16 native
+tests, 8192 independent exact-oracle comparisons, 448 memory-load rows and 28 small
+native game cases plus seven replays. Mathematical exactness, representation size,
+operation cost, policy quality and game-memory quality are reported separately.
+The implemented candidate has no established overall game-AI advantage. Historical
+Gate 01/02 code/results and NO-GO remain unchanged. Run `VERIFY_EULER_PHASE_GATE03.cmd`;
+large population stress, HTML and CI are excluded.
+
 ## Commercial licensing
 
 Noncommercial research and experiments are permitted within LICENSE. Commercial

@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "rows": 8192,
+  "oracle": "Python Fraction, independent multiquadratic basis Q(i,sqrt3,sqrt5)",
+  "scope": "test process only; not a runtime dependency"
+}

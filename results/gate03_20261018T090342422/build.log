@@ -1,0 +1,185 @@
+﻿[1/2] Building CXX object CMakeFiles\out_gate03_ab.dir\gate03\ab.cpp.obj
+Примечание: включение файла:  E:\DELIRIUM_INTERACTIVE\OUT_EULER_PHASE_CORE\gate03\algebra.hpp
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\array
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\yvals_core.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vcruntime.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\sal.h
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\concurrencysal.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vadefs.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xkeycheck.h
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xutility
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\yvals.h
+Примечание: включение файла:      C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\crtdbg.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt.h
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vcruntime_new_debug.h
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vcruntime_new.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\crtdefs.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\use_ansi.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_iter_core.hpp
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\utility
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\initializer_list
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cstddef
+Примечание: включение файла:         C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\stddef.h
+Примечание: включение файла:         E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xtr1common
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\type_traits
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cstdint
+Примечание: включение файла:         E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\stdint.h
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cstring
+Примечание: включение файла:         C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\string.h
+Примечание: включение файла:          C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_memory.h
+Примечание: включение файла:           C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_memcpy_s.h
+Примечание: включение файла:            C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\errno.h
+Примечание: включение файла:            E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vcruntime_string.h
+Примечание: включение файла:          C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wstring.h
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\compare
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\concepts
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\climits
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\limits.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cstdlib
+Примечание: включение файла:      C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\math.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_math.h
+Примечание: включение файла:      C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\stdlib.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_malloc.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_search.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wstdlib.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cwchar
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cstdio
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\stdio.h
+Примечание: включение файла:        C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wstdio.h
+Примечание: включение файла:         C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_stdio_config.h
+Примечание: включение файла:      C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\wchar.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wconio.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wctype.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wdirect.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wio.h
+Примечание: включение файла:        C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_share.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wprocess.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_wtime.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\sys/stat.h
+Примечание: включение файла:        C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\sys/types.h
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\intrin.h
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\intrin0.inl.h
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\setjmp.h
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\immintrin.h
+Примечание: включение файла:         E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\wmmintrin.h
+Примечание: включение файла:          E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\nmmintrin.h
+Примечание: включение файла:           E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\smmintrin.h
+Примечание: включение файла:            E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\tmmintrin.h
+Примечание: включение файла:             E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\pmmintrin.h
+Примечание: включение файла:              E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\emmintrin.h
+Примечание: включение файла:               E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xmmintrin.h
+Примечание: включение файла:                E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\mmintrin.h
+Примечание: включение файла:                C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\malloc.h
+Примечание: включение файла:         E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\zmmintrin.h
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\ammintrin.h
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\limits
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cfloat
+Примечание: включение файла:     C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\float.h
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\intrin0.h
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\numeric
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_bit_utils.hpp
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\stdexcept
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\exception
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vcruntime_exception.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\eh.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_terminate.h
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xstring
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_sanitizer_annotate_container.hpp
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_string_view.hpp
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\iosfwd
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xmemory
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\new
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xatomic.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\tuple
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xpolymorphic_allocator.h
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\algorithm
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_heap_algorithms.hpp
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_minmax.hpp
+Примечание: включение файла:  E:\DELIRIUM_INTERACTIVE\OUT_EULER_PHASE_CORE\gate03\dimensional.hpp
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cmath
+Примечание: включение файла:  E:\DELIRIUM_INTERACTIVE\OUT_EULER_PHASE_CORE\gate02\fiber\include\fiber.hpp
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\atomic
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xatomic_wait.h
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xthreads.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_threads_core.hpp
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xtimec.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\ctime
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\time.h
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\condition_variable
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_chrono.hpp
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\ratio
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\memory
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\typeinfo
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vcruntime_typeinfo.h
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\mutex
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\system_error
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_system_error_abi.hpp
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cerrno
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xcall_once.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xerrc.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\thread
+Примечание: включение файла:      C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\process.h
+Примечание: включение файла:       C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\corecrt_startup.h
+Примечание: включение файла:        C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\math.h
+Примечание: включение файла:        E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vcruntime_startup.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\stop_token
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\functional
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\unordered_map
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xhash
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\list
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\vector
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xbit_ops.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xnode_handle.h
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\string
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\cctype
+Примечание: включение файла:     C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\ctype.h
+Примечание: включение файла:  E:\DELIRIUM_INTERACTIVE\OUT_EULER_PHASE_CORE\include\out/euler_phase.hpp
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\span
+Примечание: включение файла:  E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\chrono
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xfilesystem_abi.h
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_tzdb.hpp
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\format
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_format_ucd_tables.hpp
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_formatter.hpp
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_print.hpp
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_ranges_tuple_formatter.hpp
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\bit
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\iterator
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xlocale
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xfacet
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xlocinfo
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_xlocinfo_types.hpp
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\clocale
+Примечание: включение файла:        C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\locale.h
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\charconv
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xcharconv.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xcharconv_ryu.h
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xcharconv_ryu_tables.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xcharconv_tables.h
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\locale
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xlocbuf
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\streambuf
+Примечание: включение файла:       E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xiosbase
+Примечание: включение файла:        C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt\share.h
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xlocmes
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xlocmon
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xlocnum
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xloctime
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\forward_list
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\iomanip
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\istream
+Примечание: включение файла:     E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_ostream.hpp
+Примечание: включение файла:      E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\ios
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\optional
+Примечание: включение файла:    E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\xsmf_control.h
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\sstream
+Примечание: включение файла:  E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\complex
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\ymath.h
+Примечание: включение файла:  E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\filesystem
+Примечание: включение файла:  E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\fstream
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_filebuf.hpp
+Примечание: включение файла:  E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\iostream
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\ostream
+Примечание: включение файла:  E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\random
+Примечание: включение файла:   E:\OUT_BUILD_TOOLS\VC\Tools\MSVC\14.44.35207\include\__msvc_int128.hpp
+[2/2] Linking CXX executable out_gate03_ab.exe

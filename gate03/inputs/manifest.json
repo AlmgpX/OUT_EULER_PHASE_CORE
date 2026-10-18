@@ -1,0 +1,44 @@
+[
+  {
+    "file": "ideas.txt",
+    "original": "C:\\Users\\AlexMerq\\.codex\\attachments\\aff6aaf8-cc9f-4847-818d-942cea0d722f\\Вставленный текст.txt",
+    "sha256": "fd268da51c7be68530f969d0ac93fdc0d9b71cd896b04075d98c4d95ba26985c",
+    "bytes": 18245
+  },
+  {
+    "file": "gate03-order.txt",
+    "original": "C:\\Users\\AlexMerq\\.codex\\attachments\\2691c777-5274-4a63-ae83-be169a15901b\\Вставленный текст.txt",
+    "sha256": "ca85cf8a45a736c5cff5ef8d5bcd37bec8c430bba06fc97a61dcbc2c68bf8d23",
+    "bytes": 14063
+  },
+  {
+    "file": "hbar.png",
+    "original": "C:\\Users\\AlexMerq\\Pictures\\Screenshots\\Снимок экрана 2026-10-18 112915.png",
+    "sha256": "32eb96e9f5bdd12d21dc20370a4cbf270d50b8875c47b7d9c8c947e14ff708f2",
+    "bytes": 7959
+  },
+  {
+    "file": "full-sheet.png",
+    "original": "C:\\Users\\AlexMerq\\Pictures\\Screenshots\\Снимок экрана 2026-10-18 112847.png",
+    "sha256": "e0f51c1d5fb6308a22b8aff82a7ddadf7d716944c30e5df26d1ffd7ced79d46d",
+    "bytes": 381028
+  },
+  {
+    "file": "planck-table.png",
+    "original": "C:\\Users\\AlexMerq\\Pictures\\Screenshots\\Снимок экрана 2026-10-18 113121.png",
+    "sha256": "03ca4ca0ce5943577a86d725d17ef33cb78076bda3aa0914a38f5fe2faa2975a",
+    "bytes": 850244
+  },
+  {
+    "file": "log-phi-detail.png",
+    "original": "C:\\Users\\AlexMerq\\Pictures\\Screenshots\\Снимок экрана 2026-10-18 112817.png",
+    "sha256": "e7ea4040b7416f58344664bd60bc99870e901137731d99959707881eabad0578",
+    "bytes": 82308
+  },
+  {
+    "file": "pi-phi-sheet.png",
+    "original": "C:\\Users\\AlexMerq\\Pictures\\Screenshots\\Снимок экрана 2026-10-18 112830.png",
+    "sha256": "5663559d55939727ce73239c130fa69b52204e32ee2de0e23cf86d8db95ad7c7",
+    "bytes": 303720
+  }
+]
