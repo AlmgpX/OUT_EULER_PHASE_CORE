@@ -35,6 +35,9 @@ that history off consistently. Stock is an original-policy reference with differ
 history semantics, not an interchangeable exact semantic-memory implementation.
 Vector capacities are charged; allocator headers and OS thread stacks are visible only
 in process memory, not a claimed exact per-agent heap bill.
+The capacity ledger conservatively charges the 48-byte Codec object header twice
+(inside ScaleHook and Codec::bytes), identically for every backend. This small
+overcharge is retained in primary measurements; it is not an exact heap census.
 
 Methods: original Fiber, exact direct indexed, XOR majority, Euler Residual8; additional
 Phase4 and muted Euler. Muted receives the same perception and transport, retains the
