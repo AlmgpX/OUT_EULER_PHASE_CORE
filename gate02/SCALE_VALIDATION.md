@@ -7,7 +7,9 @@ This addition is not a claim of improved game AI or emergence.
 
 ## Mechanism and responsibility
 
-The production Euler Phase Core and associative-memory kernels are unchanged.
+The production Euler Phase Core arithmetic and associative-memory store/retrieve
+algorithms are unchanged. A later read-only diagnostic friend declaration in Memory
+permits inspection without changing layout, packing, payload or algorithms.
 `scale.cpp` uses the same `Agent::recall`, bounded compressed stores and frozen
 calibration. Native OUT FIBER owns the only world, action gates, movement and commit.
 Its real Workers pool runs disjoint actor ranges. Memory callbacks are actor-owned
@@ -164,6 +166,18 @@ parameters, thresholds and seeds remain unchanged; the corrected revision reruns
 required cases. This is an initialization bug fix, not outcome-based calibration.
 
 ## Recorded results
+
+All 99 primary cases completed at the frozen source revision. A supplemental
+audit-removal comparison exposed an invalid raw-checksum assumption for Direct:
+Fact is 24 bytes but its named fields occupy 22 bytes. Raw memcpy storage retains
+two padding bytes and the legacy digest hashes them. At 4096 NPC, audited and
+runtime replays had identical world/input/decision hashes and byte-identical
+per-NPC meaningful-state CSV, while raw digests and padding bytes differed. The
+failed partial control remains archived. Direct supplemental comparisons therefore
+use actual audited references plus a read-only meaningful-state digest covering
+payload fields, roots, count/cursor and every summary field. Original raw digests
+and primary data stay untouched. All other backends retain strict legacy digest
+comparison. Arithmetic, encoding, store/retrieve, thresholds and policy are unchanged.
 
 The 16,384-NPC primary runs exposed evictions from the external 128-entry risk ring.
 Primary results and timings remain immutable. A separate exact-risk audit reruns

@@ -2,6 +2,7 @@ param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
+. (Join-Path $PSScriptRoot 'scale_memory_identity.ps1')
 $reference=(Resolve-Path -LiteralPath $EvidenceDirectory).Path
 $original=@(Import-Csv -LiteralPath (Join-Path $reference 'plan.csv'))
 if(@($original | Where-Object status -ne 'MEASURED').Count) {throw 'Finish the frozen primary matrix first.'}
@@ -29,9 +30,10 @@ foreach($case in $plan) {
         if($LASTEXITCODE -ne 0) {throw 'Exact risk evidence compression failed.'}
         $before=Import-Csv -LiteralPath (Join-Path (Join-Path $reference $case.path) 'summary.csv') | Select-Object -First 1
         $after=Import-Csv -LiteralPath (Join-Path $destination 'summary.csv') | Select-Object -First 1
-        foreach($field in @('world_digest','memory_digest','input_hash','decision_hash','decisions','queries','perceived','updates','scheduled_skips','hits','heals','model_bytes','world_bytes','native_social_meetings','relays','expired_events','stale_claims','contradictions','accepted','correct','false_matches','source_errors','false_accusations','reputation_commits','false_reputation_commits','missed_event_observations','root_filter_drops','identity_drops','reencounters','action_changes','ownership_conflicts','query_new_calls','update_new_calls')) {
+        foreach($field in @('world_digest','input_hash','decision_hash','decisions','queries','perceived','updates','scheduled_skips','hits','heals','model_bytes','world_bytes','native_social_meetings','relays','expired_events','stale_claims','contradictions','accepted','correct','false_matches','source_errors','false_accusations','reputation_commits','false_reputation_commits','missed_event_observations','root_filter_drops','identity_drops','reencounters','action_changes','ownership_conflicts','query_new_calls','update_new_calls')) {
             if($before.$field -ne $after.$field) {throw "Exact external audit changed $field in $($case.id)"}
         }
+        Assert-MemoryIdentity $reference $case $after $destination
         if($after.valid -ne '1' -or $after.exact_risk_audit -ne '1' -or $after.evaluator_evictions -ne '0') {throw 'Exact risk history coverage/validity failure.'}
         $originalPacked=Get-Content -LiteralPath (Join-Path (Join-Path $reference $case.path) 'compressed_evidence.json') -Raw | ConvertFrom-Json
         $newPacked=Get-Content -LiteralPath (Join-Path $destination 'compressed_evidence.json') -Raw | ConvertFrom-Json

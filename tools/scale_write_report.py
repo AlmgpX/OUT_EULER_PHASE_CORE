@@ -28,9 +28,11 @@ def main(folder):
     control = json.loads((profile / 'comparison.json').read_text(encoding='utf-8'))
     exact = folder / 'exact_risk_control'
     exact_control = json.loads((exact / 'comparison.json').read_text(encoding='utf-8'))
+    direct_reference = folder / 'direct_memory_reference'
+    direct_control = json.loads((direct_reference / 'comparison.json').read_text(encoding='utf-8'))
     if len(plan) != 99 or not all(c['status'] == 'MEASURED' for c in plan):
         raise RuntimeError('All 99 recorded cases are required for the final report')
-    if report['scale_execution'] != 'MEASURED' or audit['evidence_integrity'] != 'PASS' or control['world_memory_input_decision_identity'] != 'PASS' or exact_control['world_memory_input_decision_identity'] != 'PASS':
+    if report['scale_execution'] != 'MEASURED' or audit['evidence_integrity'] != 'PASS' or control['world_memory_input_decision_identity'] != 'PASS' or exact_control['world_memory_input_decision_identity'] != 'PASS' or direct_control['primary_game_inputs_decisions_and_counters'] != 'PASS':
         raise RuntimeError('Native execution, evidence or runtime identity is incomplete')
     manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8-sig'))
     binary = json.loads((folder / 'binary.json').read_text(encoding='utf-8-sig'))
@@ -54,6 +56,7 @@ def main(folder):
              '18 суточных сценариев и 9 сценариев по трое игровых суток. '
              f'Отдельно выполнены **{control["cases"]}** повторов без внешнего аудита '
              f'и **{exact_control["cases"]}** повторов для полного журнала причинных свидетельств. '
+             f'Дополнительно получены **{direct_control["cases"]}** аудированные Direct reference для проверки значимого состояния памяти. '
              'Это локальные Release x64 измерения OUT FIBER с включённым distance LOD. '
              'HTML, браузер и GitHub Actions не использовались.', '',
              'Ложное убеждение может быть желаемым игровым последствием — это авторская цель основателя. '
@@ -276,7 +279,22 @@ def main(folder):
               'Отказы личности, потерянные cue, кандидаты и пропуски сенсоров приведены отдельно; '
               'сам рост популяции не означает рост допустимого числа локальных личностей. '
               'Изменение количества обвинений не объявляется преимуществом характера или качества.', '']
-    lines += ['Средний recall включает выбор ограниченных кандидатов и оба канала. Payload-запись '
+    lines += ['Проверка состояния Direct требует отдельного пояснения. В исходной записи Fact '
+              '24 байта, из них 22 — поля, а 2 — выравнивание. Legacy digest хеширует и эти '
+              'служебные байты. Первый контроль на 4096 NPC остановился на несовпадении raw digest. '
+              'Повтор с чтением реальных данных показал идентичный `direct_state.csv` '
+              '(поля всех записей, roots, курсор, число записей и summary), но разное выравнивание; '
+              'мир, входы и решения также совпали. Неудавшийся контроль сохранён в '
+              '`runtime_control_raw_checksum_mismatch`.', '',
+              'Для Direct используются измеренные аудированные reference с теми же сценариями '
+              'и новый read-only digest значимого состояния; дополнительно совпадают SHA256 '
+              'всех строк `direct_state.csv`. Все старые raw checksum сохранены. '
+              'Для остальных представлений остаётся строгое сравнение исходного memory digest. '
+              'Результаты reference и связь с исходными случаями — `direct_memory_reference/primary_bridges.csv`. '
+              'Диагностика выполняется после измеренного цикла, не меняет payload и не участвует '
+              'в принятии решений. В заголовок Memory добавлено только friend-объявление для '
+              'этого чтения; арифметика, store, retrieve, layout и игровые параметры не менялись.', '',
+              'Средний recall включает выбор ограниченных кандидатов и оба канала. Payload-запись '
               'измеряет store; доставка, локальные ID и транспорт входят в остальные фазы. '
               'p50/p95/p99 perception, memory adapter/query, memory store, decision, movement, commit '
               'и остальных фаз находятся в `timings.csv` каждого запуска. Вложенные actor-фазы — '
@@ -333,8 +351,9 @@ def main(folder):
               'его бинарный hash и граница исправления записаны в `exact_risk_control/manifest.json`.',
               f'- CPU: {manifest["cpu"]}; ядер {manifest["cores"]}, логических {manifest["logical_processors"]}; '
               f'ОС: {manifest["os"]} {manifest["os_version"]}.',
-              '- Все старые файлы `results/gate02` сверены по SHA256; ядро Euler/associative memory '
-              'не менялось. Частичные серии прежних исправлений сохранены отдельно и не включены '
+              '- Все старые файлы `results/gate02` сверены по SHA256; арифметика Euler, store/retrieve '
+              'памяти не менялись. Единственное дополнение заголовка Memory — read-only diagnostic friend. '
+              'Частичные серии прежних исправлений сохранены отдельно и не включены '
               'в принятые 99 запусков.',
               '- Исходный OUT FIBER и Unity не изменялись. Копия адаптера, patch и upstream hashes '
               'позволяют проверить границу изменений.',
