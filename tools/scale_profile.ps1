@@ -44,5 +44,6 @@ foreach($case in $plan) {
     $plan | Export-Csv -LiteralPath $planPath -NoTypeInformation -Encoding UTF8
 }
 Json-File (Join-Path $output 'comparison.json') ([ordered]@{cases=$plan.Count;world_memory_input_decision_identity='PASS';quality_metrics='NOT MEASURED';boundary='Stage timers, ownership checks, shadow policy and per-tick CSV export remain; not shipping frame timing';completed_utc=[DateTime]::UtcNow.ToString('o')})
+& (Join-Path $PSScriptRoot 'scale_exact_risk.ps1') -EvidenceDirectory $reference
 Native 'python' @('tools/scale_audit.py',$reference)
 Native 'python' @('tools/scale_write_report.py',$reference)

@@ -26,14 +26,24 @@ def main(folder):
     audit = json.loads((folder / 'evidence_audit.json').read_text(encoding='utf-8'))
     profile = folder / 'runtime_control'
     control = json.loads((profile / 'comparison.json').read_text(encoding='utf-8'))
+    exact = folder / 'exact_risk_control'
+    exact_control = json.loads((exact / 'comparison.json').read_text(encoding='utf-8'))
     if len(plan) != 99 or not all(c['status'] == 'MEASURED' for c in plan):
         raise RuntimeError('All 99 recorded cases are required for the final report')
-    if report['scale_execution'] != 'MEASURED' or audit['evidence_integrity'] != 'PASS' or control['world_memory_input_decision_identity'] != 'PASS':
+    if report['scale_execution'] != 'MEASURED' or audit['evidence_integrity'] != 'PASS' or control['world_memory_input_decision_identity'] != 'PASS' or exact_control['world_memory_input_decision_identity'] != 'PASS':
         raise RuntimeError('Native execution, evidence or runtime identity is incomplete')
     manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8-sig'))
     binary = json.loads((folder / 'binary.json').read_text(encoding='utf-8-sig'))
     prof_manifest = json.loads((profile / 'manifest.json').read_text(encoding='utf-8-sig'))
     data = {c['id']: rows(folder / c['path'] / 'summary.csv')[0] for c in plan}
+    corrections = {r['id']: r for r in rows(exact / 'corrected_causal_metrics.csv')}
+    causal_fields = ('risk_opportunities', 'missed_risk_responses', 'useful_risk_responses',
+                     'cue_omissions', 'candidate_omissions', 'retrieval_misses', 'evaluator_evictions')
+    for case_id, record in data.items():
+        record['primary_evaluator_evictions'] = record['evaluator_evictions']
+        if case_id in corrections:
+            for field in causal_fields:
+                record[field] = corrections[case_id][field]
     active = {r['id']: r for r in rows(folder / 'evidence_audit.csv')}
     days = [c for c in plan if c['category'] == 'day']
     lines = ['# SCALE VALIDATION — фактические результаты', '',
@@ -42,7 +52,8 @@ def main(folder):
              'Прежний Gate 02 EMPIRICAL NO-GO сохранён без изменения.', '',
              f'Выполнены **99/99** запланированных случаев: 72 сравнения потоков/повторов, '
              '18 суточных сценариев и 9 сценариев по трое игровых суток. '
-             f'Отдельно выполнены **{control["cases"]}** повторов без внешнего аудита. '
+             f'Отдельно выполнены **{control["cases"]}** повторов без внешнего аудита '
+             f'и **{exact_control["cases"]}** повторов для полного журнала причинных свидетельств. '
              'Это локальные Release x64 измерения OUT FIBER с включённым distance LOD. '
              'HTML, браузер и GitHub Actions не использовались.', '',
              'Ложное убеждение может быть желаемым игровым последствием — это авторская цель основателя. '
@@ -78,13 +89,24 @@ def main(folder):
                   'p50/p95/p99, мс', 'Макс., мс', '>16,67 мс, тиков', 'Весь запуск, с'], workload)
     lines += ['*В начале последнего когнитивного шага. Минимум и среднее активных NPC — в `evidence_audit.csv`. '
               'Длительность всего запуска включает запись внешнего CSV между измеренными тиками.', '',
-              '## Причинные решения и убеждения', '',
-              'Возможность реакции: NPC действительно наблюдал вред своей команде, событие не старше '
+             '## Причинные решения и убеждения', '',
+              'Возможность реакции: NPC получил свидетельство о физически подтверждённом вреде своей команде, событие не старше '
               '300 тиков в текущем окне, враг сейчас не виден, наступил 30-тактовый график запроса. '
               'Report/Investigate/Flee/Engage считаются реакцией, Routine/Aid — пропуском. '
               'Это проверка объявленной задачи, не универсальный оптимум поведения. '
               '«Полезное» требует поддержанного события и смены действия относительно того же состояния без recall. '
-              'Несколько возможностей могут относиться к одному удару.', '']
+              'Несколько возможностей могут относиться к одному удару. '
+              'Доставленное свидетельство может быть прямым наблюдением или ретрансляцией; '
+              'это не исключительно счётчик очевидцев.', '',
+              'В первичном внешнем журнале на высокой плотности обнаружены вытеснения из кольца 128 записей. '
+              'Исходные результаты и времена сохранены. Для затронутых сценариев выполнен отдельный повтор '
+              'с динамическим журналом всех физически поддержанных событий вреда в текущем окне, '
+              'без вытеснения. Мир, память, входы, решения и остальные контрольные счётчики совпали. '
+              'В таблицах ниже причинные счётчики для этих сценариев взяты из этого дополнения; '
+              'времена и ресурсы относятся к первичным запускам. Все исходные/уточнённые значения '
+              'сопоставлены в `exact_risk_control/corrected_causal_metrics.csv`. '
+              'Для коротких одинаковых потоковых сценариев достаточно одного 4-worker повтора '
+              'на каждый ранее проверенный идентичный поток событий.', '']
     quality = []
     for c in days:
         r = data[c['id']]
@@ -184,10 +206,10 @@ def main(folder):
         r, a = data[c['id']], active[c['id']]
         extended.append([r['population'], LABEL[r['backend']], r['ticks'], a['final_active_at_think'],
                          r['decisions'], r['risk_opportunities'], r['missed_risk_responses'],
-                         r['false_accusations'], r['false_reputation_commits'], r['evaluator_evictions'],
+                         r['false_accusations'], r['false_reputation_commits'], r['primary_evaluator_evictions'] + '/' + r['evaluator_evictions'],
                          number(r['wall_seconds'], 1)])
     table(lines, ['NPC', 'Память', 'Тиков', 'Живых в конце', 'Решений', 'Возможностей', 'Пропущено',
-                  'Ложных обвинений', 'Ошибочных commit', 'Вытеснений оценщика', 'Время, с'], extended)
+                  'Ложных обвинений', 'Ошибочных commit', 'Вытеснений первич./контроль', 'Время, с'], extended)
     lines += ['## Границы вывода', '',
               '- Старый NO-GO сохранён; преимущество фазовой памяти не установлено. '
               'Один seed на длительность, общий бюджет и реальные миры дают инженерное сравнение, '
@@ -220,7 +242,8 @@ def main(folder):
               'Runtime control: `tools/scale_profile.ps1 -EvidenceDirectory <папка основной серии>` '
               'в той же MSVC x64 среде.', '',
               'Файлы `plan.csv`, `scale_report.json`, `evidence_audit.json`, `determinism.csv`, '
-              '`causal_trace_determinism.csv`, `measurements.csv`, `timings.csv` и журналы каждого '
+              '`causal_trace_determinism.csv`, `measurements.csv`, `timings.csv`, '
+              '`exact_risk_control/corrected_causal_metrics.csv` и журналы каждого '
               'запуска содержат проверяемые исходные измерения. `.csv.gz` — проверенное без потерь '
               'сжатие, raw SHA256 записаны в `compressed_evidence.json`.', '']
     destination = folder / 'SCALE_VALIDATION_RESULTS.md'

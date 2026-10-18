@@ -98,12 +98,15 @@ rows before execution and verifies hashes of every historical result afterwards.
 
 ## Outcomes and boundaries
 
-Risk-response opportunity: an NPC actually witnessed recent physical harm to its own
+Risk-response opportunity: an NPC received evidence of recent physical harm to its own
 team (at most 300 ticks old in the current memory window), has no currently visible
 enemy, and reaches its 30-tick recall schedule. The evaluator tests this independently
 of the current query cue, so overwriting that cue is a measured failure. Investigate,
 Report, Flee or Engage count as responding; Routine/Aid count as a missed risk response.
-This declared gameplay task is not an oracle for the globally optimal action.
+This includes direct or relayed evidence that the evaluator physically supports;
+it is not exclusively an eyewitness count. This wording describes the existing
+predicate, without changing its evaluation rule. This declared gameplay task is
+not an oracle for the globally optimal action.
 
 Useful recall requires physically supported harm, a risk-response opportunity and an
 actual action change toward a response. False accusations are harm-based Report or
@@ -156,6 +159,18 @@ parameters, thresholds and seeds remain unchanged; the corrected revision reruns
 required cases. This is an initialization bug fix, not outcome-based calibration.
 
 ## Recorded results
+
+The 16,384-NPC primary runs exposed evictions from the external 128-entry risk ring.
+Primary results and timings remain immutable. A separate exact-risk audit reruns
+each affected unique short event stream at four workers, plus every affected day
+and three-day scenario. It dynamically retains all physically supported harmful
+evidence in the current window; irrelevant aid/unsupported claims remain in the
+exact semantic support index but cannot evict risk witnesses. No NPC resource,
+policy, perception or world parameter changes. The full game/memory/input/decision
+digests, physical and witness traces, final relationships and unaffected counters
+must match. The correction changes only causal evaluation coverage; its timings
+do not replace the primary timings. Both original and corrected causal counts are
+exported separately. The exact history has a native test beyond 128 entries.
 
 The founder subsequently instructed: «Продолжать полный план без лимита».
 This removes our earlier self-assigned 900-second optional budget for all nine
