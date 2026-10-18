@@ -11,7 +11,7 @@ if($required.Count -ne 90 -or @($required | Where-Object status -ne 'MEASURED').
 $binary=Get-Content -LiteralPath (Join-Path $output 'binary.json') -Raw | ConvertFrom-Json
 $exe=Join-Path $root 'build-gate02/out_gate02_scale.exe'
 if((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLower() -ne $binary.sha256) { throw 'Measurement binary changed; continuation refused.' }
-$override=[ordered]@{instruction='Продолжать полный план без лимита';scope='Complete every planned three-game-day case; remove the earlier self-assigned 900-second optional budget';recorded_utc=[DateTime]::UtcNow.ToString('o');measurement_binary_sha256=$binary.sha256}
+$override=[ordered]@{instruction='Continue the full plan without a time limit (founder instruction)';scope='Complete every planned three-game-day case; remove the earlier self-assigned 900-second optional budget';recorded_utc=[DateTime]::UtcNow.ToString('o');measurement_binary_sha256=$binary.sha256}
 [IO.File]::WriteAllText((Join-Path $output 'extended_budget_override.json'),($override | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
 foreach($case in @($plan | Where-Object { $_.category -eq 'extended' -and $_.status -eq 'NOT RUN' })) {
     $destination=Join-Path $output $case.path
