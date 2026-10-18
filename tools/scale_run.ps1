@@ -32,7 +32,7 @@ try {
     $ctest = Join-Path (Split-Path -Parent $env:OUT_EULER_CMAKE) 'ctest.exe'
     & $ctest --test-dir build-gate02 --output-on-failure 2>&1 | Tee-Object -FilePath (Join-Path $output 'tests.log')
     if($LASTEXITCODE -ne 0) { throw 'Native test suite failed' }
-    Json-File (Join-Path $output 'binary.json') ([ordered]@{sha256=(Get-FileHash build-gate02/out_gate02_scale.exe -Algorithm SHA256).Hash.ToLower();cmake_cache=(Get-Content build-gate02/CMakeCache.txt -Raw -Encoding UTF8)})
+    Json-File (Join-Path $output 'binary.json') ([ordered]@{sha256=(Get-FileHash build-gate02/out_gate02_scale.exe -Algorithm SHA256).Hash.ToLower();cmake_cache=[IO.File]::ReadAllText((Join-Path $root 'build-gate02/CMakeCache.txt'))})
     $optional = $null
     foreach($case in $plan) {
         if($case.category -eq 'extended') {

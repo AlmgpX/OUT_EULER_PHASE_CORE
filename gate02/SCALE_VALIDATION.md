@@ -66,7 +66,8 @@ retract the same relation, and 720 ticks later old claims recirculate. Speakers 
 from their actual positions. The scenario specifies testimony, never an NPC action.
 Actual damage/aid comes only from native interaction commits. World truth and observed
 testimony remain distinct. Signed contradiction, duplicate circulation, expiry and
-repeat identity encounters are counted. REPORT with recalled harm records an accusation
+repeat identity observations are counted separately from native social meetings. Final
+partner/grudge/bond trust and meeting counts are exported in relationships.csv. REPORT with recalled harm records an accusation
 through the same serial native commit, updating the NPC's existing grudge/bond trust.
 This common adapter consequence applies equally to direct/XOR/Euler; it does not grant
 permission to attack an invisible subject. It is not a learned reputation model.
@@ -134,6 +135,10 @@ NOT MEASURED. Thread ownership checks and deterministic results test concrete fa
 a ThreadSanitizer proof is NOT RUN (this Windows MSVC toolchain has no TSan runtime).
 RSS includes instrumentation; independent replication, learned credibility, active
 ragdoll and universal emergence claims are outside this experiment.
+
+The first harness attempt stalled during metadata serialization after the tests; no
+confirmation simulations ran. Its NOT RUN manifest is retained. The metadata fix and
+additional relationship/digest exports do not change policy, parameters or thresholds.
 
 ## Recorded results
 
