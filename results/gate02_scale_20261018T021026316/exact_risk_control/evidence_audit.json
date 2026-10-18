@@ -1,0 +1,7 @@
+{
+  "measured_cases": 15,
+  "complete_plan": true,
+  "evidence_integrity": "PASS",
+  "active_definition": "Alive at cognition start, measured as actual decisions plus LOD schedule skips; no revival in this scenario",
+  "failures": []
+}

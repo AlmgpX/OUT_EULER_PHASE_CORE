@@ -1,0 +1,11 @@
+{
+  "source_revision": "30594ec",
+  "audited_binary_sha256": "b05c611eae4f7f309b37801e732f395e9ba5e5462fb979d968db363643873dd6",
+  "runtime_binary_sha256": "2302a6b2c58e2e248ea6833c667a51fe3773feda5b0e8963f0f3d1e337db5fe7",
+  "case": "day_4096_4_direct_indexed_0",
+  "meaningful_state_sha256": "0245572ab97707a1872323638ac40c8cf8f6463800b60914a26c23c284a19a2f",
+  "comparison": "World/input/decision and complete per-NPC meaningful state identical; legacy raw digest differed; padding diagnostics differ",
+  "fact_bytes": 24,
+  "meaningful_fact_bytes": 22,
+  "original_source": "All 99 frozen primary cases unchanged"
+}

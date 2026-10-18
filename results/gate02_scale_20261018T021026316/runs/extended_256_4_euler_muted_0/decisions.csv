@@ -1,0 +1,10 @@
+kind,npc,tick,actual,without_memory,subject,action,object,source,score,supported_by_perception,physically_supported,risk_opportunity,witnessed_subject,witnessed_object,witnessed_tick,raw_danger,used_danger
+missed_risk_response,6,114,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,0,1,0,0.172059,0.172059
+missed_risk_response,25,11345,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,240,243,11190,0.171045,0.171045
+missed_risk_response,118,11342,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,240,243,11130,0.190339,0.190339
+missed_risk_response,128,10102,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,120,242,9900,0.189848,0.189848
+missed_risk_response,183,11367,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,240,243,11130,0.0953749,0.0953749
+missed_risk_response,186,10104,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,120,242,9840,0.179296,0.179296
+missed_risk_response,222,11358,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,240,243,11130,0.114918,0.114918
+missed_risk_response,238,11342,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,240,243,11130,0.223391,0.223391
+missed_risk_response,242,11248,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,240,243,11130,0.126088,0.126088

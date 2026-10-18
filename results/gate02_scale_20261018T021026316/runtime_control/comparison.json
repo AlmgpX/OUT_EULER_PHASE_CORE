@@ -1,0 +1,7 @@
+{
+    "cases":  18,
+    "world_memory_input_decision_identity":  "PASS",
+    "quality_metrics":  "NOT MEASURED",
+    "boundary":  "Stage timers, ownership checks, shadow policy and per-tick CSV export remain; not shipping frame timing",
+    "completed_utc":  "2026-10-18T04:58:40.7180995Z"
+}

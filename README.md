@@ -1,5 +1,10 @@
 # OUT EULER PHASE CORE
 
+Gate 02 adds native superposition associative memory and an experimental OUT FIBER
+game consumer. See [Gate 02](gate02/README.md). Run `VERIFY_EULER_PHASE_GATE02.cmd`;
+its results are separate from the Gate 01 measurements below. The frozen protocol
+and calibration are committed before confirmatory seeds are executed.
+
 Standalone C++20 finite-phase algebra and a native, reproducible comparison against
 direct low-precision storage and XOR with reversible permutations.
 
@@ -82,6 +87,35 @@ associative-memory capacity. Direct/XOR controls can recover the same observatio
 The empirical gate requires a measured advantage over the strongest comparable
 control and charges all retained metadata. No theological claim, universal new AI
 technology, novelty finding or security guarantee follows from Euler's identity.
+
+## Gate 02 — native game memory
+
+The additive [Gate 02 implementation and measured results](gate02/README.md) connect
+superposition memory to the real native OUT FIBER decision/perception/physics loop.
+Run `VERIFY_EULER_PHASE_GATE02.cmd` for native tests, capacity curves, 2,340 closed-loop
+rows, 2,160 fixed-perception rows, replays and complete representative traces.
+The frozen confirmation passed implementation and isolation checks. Memory changed
+actual NPC choices; behavioral advantage was **NO-GO**, and the exploratory collective
+effect was **NOT OBSERVED**. Gate 01 source and historical measurements remain intact.
+
+## Gate 02 — SCALE VALIDATION
+
+The [scale report](results/gate02_scale_20261018T021026316/SCALE_VALIDATION_RESULTS.md)
+records 99/99 local Release x64 native OUT FIBER cases at 256, 4096 and 16384 NPC,
+with distance LOD enabled: real 1/4/8 workers, independent replays, 10-minute
+prefixes, full days and three-day scenarios. It also records 18 runtime controls,
+15 causal-coverage controls, nine Direct state references and 13 passing native tests.
+Historical Gate 02 results and empirical NO-GO remain unchanged.
+
+At 16384 NPC, the full-day runtime control measured tick p99 of 36.510 ms for
+Euler Residual8 versus 1.945 ms for compact exact memory, saving 7.688 MiB of model
+storage. False beliefs also occur with exact memory. Their intended dramatic value
+does not establish a phase-memory advantage. See the report for causal traces,
+memory ledgers, stage timings, limitations and preserved failed measurements.
+
+Reproduce with `VERIFY_EULER_PHASE_SCALE.cmd`, then
+`VERIFY_EULER_PHASE_RUNTIME.cmd -EvidenceDirectory <new-primary-results-folder>`.
+The [execution contract](gate02/SCALE_VALIDATION.md) defines measurement boundaries.
 
 ## Commercial licensing
 

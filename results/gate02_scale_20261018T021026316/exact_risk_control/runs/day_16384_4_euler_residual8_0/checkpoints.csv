@@ -1,0 +1,3 @@
+ticks,simulated_seconds,game_days,decisions,queries,risk_opportunities,missed_risk_responses,useful_risk_responses,false_accusations,reputation_commits,false_reputation_commits
+36000,600,0.833333,12041699,1278262,1423,155,620,875,15756,877
+43200,720,1,13889030,1524268,1423,155,620,988,15869,990

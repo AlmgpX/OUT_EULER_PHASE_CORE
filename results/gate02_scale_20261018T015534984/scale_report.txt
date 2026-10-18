@@ -1,0 +1,44 @@
+SCALE VALIDATION
+Execution: INCOMPLETE
+Historical Gate 02 EMPIRICAL NO-GO preserved; quality advantage NOT ESTABLISHED.
+Measured cases: 66; required cases completed: False
+Native world/budget/ownership checks: True; cross-worker/repeat determinism: False
+Historical result hashes unchanged: True
+Timings are instrumented native ticks; parallel actor durations and wall phases are distinct.
+
+
+NOT RUN: Windows MSVC toolchain has no TSan runtime
+NOT RUN: uninstrumented production frame timing, independent replication, active ragdoll.
+FAILED: threads_16384_8_euler_phase4_0: Stopped for scenario home/residence invariant correction
+NOT RUN: threads_16384_4_euler_phase4_1: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: threads_16384_1_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: threads_16384_4_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: threads_16384_8_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: threads_16384_4_euler_muted_1: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_256_4_fiber_stock_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_256_4_direct_indexed_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_256_4_xor_majority_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_256_4_euler_residual8_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_256_4_euler_phase4_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_256_4_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_4096_4_fiber_stock_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_4096_4_direct_indexed_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_4096_4_xor_majority_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_4096_4_euler_residual8_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_4096_4_euler_phase4_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_4096_4_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_16384_4_fiber_stock_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_16384_4_direct_indexed_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_16384_4_xor_majority_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_16384_4_euler_residual8_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_16384_4_euler_phase4_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: day_16384_4_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_256_4_direct_indexed_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_256_4_euler_residual8_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_256_4_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_4096_4_direct_indexed_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_4096_4_euler_residual8_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_4096_4_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_16384_4_direct_indexed_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_16384_4_euler_residual8_0: Scenario fixture superseded: cohort homes must match native navigation residence
+NOT RUN: extended_16384_4_euler_muted_0: Scenario fixture superseded: cohort homes must match native navigation residence

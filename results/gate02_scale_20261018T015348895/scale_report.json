@@ -1,0 +1,139 @@
+{
+  "section": "SCALE VALIDATION",
+  "historical_gate02_empirical": "NO-GO",
+  "historical_results_unchanged": true,
+  "historical_hash_checks": [
+    {
+      "path": "results/gate02/capacity.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/capacity_summary.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/collision_diagnostics.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/collision_summary.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/frozen_perception.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/game_runs.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/gate02_report.json",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/gate02_report.txt",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/machine.json",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/math.json",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/memory_tests.json",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/native_tests.log",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/retrieval_metrics.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/verification.json",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/traces/decisions.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/traces/full_consequences.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/traces/full_decisions.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/traces/full_perceptions.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/traces/full_physical_events.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/traces/full_trace_checks.csv",
+      "matches": true
+    },
+    {
+      "path": "results/gate02/traces/perceptions.csv",
+      "matches": true
+    }
+  ],
+  "source_revision": "92bd2ee49ce4793c2fe90a0fa064e2f564032066",
+  "measured_cases": 40,
+  "required_cases": 90,
+  "required_cases_completed": false,
+  "valid_measured_worlds": true,
+  "thread_determinism": false,
+  "scale_execution": "INCOMPLETE",
+  "quality_advantage": "NOT ESTABLISHED",
+  "emergence": "NOT TESTED",
+  "thread_sanitizer": "NOT RUN: Windows MSVC toolchain has no TSan runtime",
+  "optional_not_run": [
+    {
+      "id": "extended_256_4_direct_indexed_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_256_4_euler_residual8_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_256_4_euler_muted_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_4096_4_direct_indexed_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_4096_4_euler_residual8_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_4096_4_euler_muted_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_16384_4_direct_indexed_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_16384_4_euler_residual8_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    },
+    {
+      "id": "extended_16384_4_euler_muted_0",
+      "reason": "Superseded timing instrumentation: this revision measured native step only"
+    }
+  ]
+}

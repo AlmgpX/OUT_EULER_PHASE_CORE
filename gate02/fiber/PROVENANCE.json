@@ -1,0 +1,50 @@
+{
+  "repository": "https://github.com/AlmgpX/OUT-Multidimensional-Low-Precision-Technology",
+  "revision": "2c774a753d3302a230d9bab72badf32debec32e4",
+  "scope": "OUT_FIBER native headless consumer, private owner-authorized experiment",
+  "license": "LicenseRef-OUT-Source-Review-1.0",
+  "files": [
+    {
+      "path": "include/fiber.hpp",
+      "upstream_sha256": "0d811f1d5e73184263bbf1b547bc5c7997dbf48c752a426be0790c76379ee0db",
+      "adapted_sha256": "47debf969d5acbd2b574da3fd1860edc95af59d1b6958e4daf1f02f6cd768ef5",
+      "upstream_git_blob": "5c6bb4880f85d443cc91bb33d7823da6ee28f1e2"
+    },
+    {
+      "path": "src/bank.cpp",
+      "upstream_sha256": "6ad77e8a728588d398c9b6454e19d701fb4ffd6d4bc8002ed2179b6362f11996",
+      "adapted_sha256": "c84fe8468c3d93ff4bc734ac4f6d28f835aa13e0c73dc4a5c471e92468db0aca",
+      "upstream_git_blob": "d2cbd3de8768a202bfff13436c59f60496da356d"
+    },
+    {
+      "path": "src/world.cpp",
+      "upstream_sha256": "5f4e1dd9d629549b247728866916b46836f60495080d9967eee3e301bb56e67e",
+      "adapted_sha256": "3f48ca9e9b05e615043e8facc7b9089d0f5981443f113dc845c6ba297dcd63a4",
+      "upstream_git_blob": "e02233073ab86131a8e9e20d953dff88e789efcf"
+    },
+    {
+      "path": "src/life.cpp",
+      "upstream_sha256": "4f886795996caec328d8e4ff09b9c9dd3f161061b695f83f7d57dc8af567fe34",
+      "adapted_sha256": "4f886795996caec328d8e4ff09b9c9dd3f161061b695f83f7d57dc8af567fe34",
+      "upstream_git_blob": "e2d84113b7dbc28d08de86ff51e495c169618515"
+    },
+    {
+      "path": "src/sandbox.cpp",
+      "upstream_sha256": "1076d903807e8816ddc9fd6321cb67e694854dfe2df949195641c7ee824df92f",
+      "adapted_sha256": "1076d903807e8816ddc9fd6321cb67e694854dfe2df949195641c7ee824df92f",
+      "upstream_git_blob": "ee4bd46ebc90341f067d4e0b42794968b696d182"
+    },
+    {
+      "path": "src/content.cpp",
+      "upstream_sha256": "cafb6571f1fbe52b1f83d37db734996a949b1e815850d80395d2d1bdb19d7b34",
+      "adapted_sha256": "cafb6571f1fbe52b1f83d37db734996a949b1e815850d80395d2d1bdb19d7b34",
+      "upstream_git_blob": "1e5c2f415193c19fd6fc3cc0dbb49ebb859553fc"
+    },
+    {
+      "path": "tests/selftest.cpp",
+      "upstream_sha256": "33c41f0ae7d4ae1e56a0a5cbdb0a4c7d9bbb9720be7ed4a88fb4b5975879eeb3",
+      "adapted_sha256": "83272e897a40bd61e89336b46e30eb95fb41d636e9c4db5c279679034ba44d01",
+      "upstream_git_blob": "55bf31470c5a9b5d7569d8fe2dd47e5afca6a8fe"
+    }
+  ]
+}

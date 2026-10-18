@@ -1,0 +1,9 @@
+{
+    "section":  "SCALE VALIDATION external risk-history coverage correction",
+    "source_revision":  "c2688fe272756c1dc8ab7168e6f82b709e9f72b4",
+    "binary_sha256":  "77a70fba2fdba2d876ad8de991ce85033016c8e0afa1d693a7ff83251ef64efa",
+    "build":  "Release x64",
+    "purpose":  "Retain all physically supported harmful evidence in the external evaluator current window, with no ring eviction",
+    "boundary":  "No NPC parameters, perception, memory, policy, scheduler, movement or world commits changed; primary timings remain authoritative",
+    "started_utc":  "2026-10-18T04:58:50.1336098Z"
+}

@@ -1,0 +1,8 @@
+{
+    "source_revision":  "c2688fe272756c1dc8ab7168e6f82b709e9f72b4",
+    "binary_sha256":  "b05c611eae4f7f309b37801e732f395e9ba5e5462fb979d968db363643873dd6",
+    "build":  "Release x64",
+    "purpose":  "Audited Direct replays with read-only meaningful-field state digest; raw legacy digests retained",
+    "arithmetic_store_retrieve":  "Unchanged",
+    "header_change":  "One friend declaration for a read-only diagnostic; no object fields or packing change"
+}

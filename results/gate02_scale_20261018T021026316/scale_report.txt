@@ -1,0 +1,29 @@
+SCALE VALIDATION
+Execution: MEASURED
+Historical Gate 02 EMPIRICAL NO-GO preserved; quality advantage NOT ESTABLISHED.
+Measured cases: 99; required cases completed: True
+Native world/budget/ownership checks: True; cross-worker/repeat determinism: True
+Historical result hashes unchanged: True
+Timings are instrumented native ticks; parallel actor durations and wall phases are distinct.
+
+NPC=256 fiber_stock D=4 workers=4 ticks=43200 tick p50/p95/p99=0.0616/0.0850/0.1078 ms; decisions=268551 model/world bytes=131752/7840184; risk opportunities/misses/useful=9/0/0; false reputation commits=0; cue/identity losses=4/0
+NPC=256 direct_indexed D=4 workers=4 ticks=43200 tick p50/p95/p99=0.0622/0.0873/0.1136 ms; decisions=272565 model/world bytes=1047208/7840184; risk opportunities/misses/useful=9/0/9; false reputation commits=333; cue/identity losses=0/0
+NPC=256 xor_majority D=512 workers=4 ticks=43200 tick p50/p95/p99=0.0627/0.1925/0.3107 ms; decisions=266608 model/world bytes=680616/7840184; risk opportunities/misses/useful=9/0/9; false reputation commits=271; cue/identity losses=0/0
+NPC=256 euler_residual8 D=512 workers=4 ticks=43200 tick p50/p95/p99=0.0623/0.2196/0.4124 ms; decisions=266546 model/world bytes=623272/7840184; risk opportunities/misses/useful=9/0/9; false reputation commits=271; cue/identity losses=0/0
+NPC=256 euler_phase4 D=1024 workers=4 ticks=43200 tick p50/p95/p99=0.0624/0.3617/0.6611 ms; decisions=272545 model/world bytes=656040/7840184; risk opportunities/misses/useful=9/0/9; false reputation commits=335; cue/identity losses=0/0
+NPC=256 euler_muted D=512 workers=4 ticks=43200 tick p50/p95/p99=0.0642/0.0967/0.3148 ms; decisions=266436 model/world bytes=623272/7840184; risk opportunities/misses/useful=9/9/0; false reputation commits=0; cue/identity losses=0/0
+NPC=4096 fiber_stock D=4 workers=4 ticks=43200 tick p50/p95/p99=0.3287/0.4525/0.6248 ms; decisions=3461975 model/world bytes=2097832/9698744; risk opportunities/misses/useful=155/30/0; false reputation commits=0; cue/identity losses=65/1411758
+NPC=4096 direct_indexed D=4 workers=4 ticks=43200 tick p50/p95/p99=0.3346/0.4937/0.8004 ms; decisions=3452924 model/world bytes=16745128/9698744; risk opportunities/misses/useful=155/10/103; false reputation commits=1940; cue/identity losses=9/1381992
+NPC=4096 xor_majority D=512 workers=4 ticks=43200 tick p50/p95/p99=0.5584/1.0722/1.5805 ms; decisions=3461919 model/world bytes=10511016/9698744; risk opportunities/misses/useful=224/19/161; false reputation commits=2203; cue/identity losses=26/1393678
+NPC=4096 euler_residual8 D=1024 workers=4 ticks=43200 tick p50/p95/p99=0.8354/2.6738/10.3336 ms; decisions=3457693 model/world bytes=14877352/9698744; risk opportunities/misses/useful=123/27/67; false reputation commits=2315; cue/identity losses=40/1376851
+NPC=4096 euler_phase4 D=1024 workers=4 ticks=43200 tick p50/p95/p99=0.8400/2.3626/6.5078 ms; decisions=3445036 model/world bytes=7537320/9698744; risk opportunities/misses/useful=98/19/46; false reputation commits=2364; cue/identity losses=22/1390989
+NPC=4096 euler_muted D=1024 workers=4 ticks=43200 tick p50/p95/p99=0.3397/1.4747/9.1482 ms; decisions=3456910 model/world bytes=14877352/9698744; risk opportunities/misses/useful=265/185/0; false reputation commits=0; cue/identity losses=111/1392296
+NPC=16384 fiber_stock D=4 workers=4 ticks=43200 tick p50/p95/p99=1.3004/2.0037/2.9862 ms; decisions=13733610 model/world bytes=8389288/15646136; risk opportunities/misses/useful=1661/368/0; false reputation commits=0; cue/identity losses=1033/26057302
+NPC=16384 direct_indexed D=4 workers=4 ticks=43200 tick p50/p95/p99=1.3430/2.0402/2.8595 ms; decisions=13855200 model/world bytes=66978472/15646136; risk opportunities/misses/useful=1419/121/747; false reputation commits=854; cue/identity losses=303/26105347
+NPC=16384 xor_majority D=512 workers=4 ticks=43200 tick p50/p95/p99=2.2847/4.6744/6.5397 ms; decisions=13882362 model/world bytes=41968296/15646136; risk opportunities/misses/useful=1450/161/749; false reputation commits=1340; cue/identity losses=295/26253838
+NPC=16384 euler_residual8 D=1024 workers=4 ticks=43200 tick p50/p95/p99=3.7095/15.9320/39.4197 ms; decisions=13889030 model/world bytes=58917544/15646136; risk opportunities/misses/useful=1423/155/620; false reputation commits=990; cue/identity losses=400/26138586
+NPC=16384 euler_phase4 D=1024 workers=4 ticks=43200 tick p50/p95/p99=3.5505/11.0688/24.6435 ms; decisions=13778156 model/world bytes=29557416/15646136; risk opportunities/misses/useful=1845/222/1027; false reputation commits=918; cue/identity losses=364/26116309
+NPC=16384 euler_muted D=1024 workers=4 ticks=43200 tick p50/p95/p99=1.4385/9.8396/33.4378 ms; decisions=13759075 model/world bytes=58917544/15646136; risk opportunities/misses/useful=2435/1415/0; false reputation commits=0; cue/identity losses=1456/26206465
+
+NOT RUN: Windows MSVC toolchain has no TSan runtime
+NOT RUN: uninstrumented production frame timing, independent replication, active ragdoll.

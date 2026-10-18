@@ -1,0 +1,20 @@
+[
+  {
+    "file": "ticks.csv",
+    "raw_sha256": "1796974f5b57dbe0f5f11d46603919e203bb2abe18948418a89e85c24dc884c1",
+    "raw_bytes": 214342,
+    "compressed_bytes": 60105
+  },
+  {
+    "file": "physical_events.csv",
+    "raw_sha256": "8ff9de9d88b7c44af5473d92b25120df2fd493018efe23b36b53c97667e9cc0c",
+    "raw_bytes": 49598,
+    "compressed_bytes": 19170
+  },
+  {
+    "file": "witnessed_events.csv",
+    "raw_sha256": "246fb6df30d83986834d68479c26cdb2f2b0ab7be6a8cb845cc0f710538e7854",
+    "raw_bytes": 160760,
+    "compressed_bytes": 37695
+  }
+]

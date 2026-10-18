@@ -1,0 +1,10 @@
+id,recorded_ticks,initial_population,min_active_at_think,final_active_at_think,mean_active_at_think,evidence_integrity,errors
+threads_256_4_direct_indexed_0,1800,256,256,256,256.0,PASS,
+threads_4096_4_direct_indexed_0,1800,4096,4080,4080,4087.6055555555554,PASS,
+threads_16384_4_direct_indexed_0,1800,16384,16317,16317,16349.49111111111,PASS,
+day_256_4_direct_indexed_0,43200,256,230,230,250.1019675925926,PASS,
+day_4096_4_direct_indexed_0,43200,4096,3765,3765,3955.2169907407406,PASS,
+day_16384_4_direct_indexed_0,43200,16384,15213,15213,15793.372638888888,PASS,
+extended_256_4_direct_indexed_0,129600,256,126,126,183.540887345679,PASS,
+extended_4096_4_direct_indexed_0,129600,4096,1984,1984,3053.0299537037035,PASS,
+extended_16384_4_direct_indexed_0,129600,16384,8038,8038,12243.893456790123,PASS,

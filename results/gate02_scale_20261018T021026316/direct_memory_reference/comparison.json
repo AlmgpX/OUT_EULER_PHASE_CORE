@@ -1,0 +1,7 @@
+{
+    "cases":  9,
+    "primary_game_inputs_decisions_and_counters":  "PASS",
+    "diagnostic":  "Meaningful payload bytes, roots, cursor/count and every summary field; Fact padding excluded only from semantic digest",
+    "raw_digests":  "Retained; not a semantic equivalence criterion",
+    "completed_utc":  "2026-10-18T04:35:20.0414141Z"
+}
