@@ -1,0 +1,6 @@
+{
+    "instruction":  "Continue the full plan without a time limit (founder instruction)",
+    "scope":  "Complete every planned three-game-day case; remove the earlier self-assigned 900-second optional budget",
+    "recorded_utc":  "2026-10-18T03:22:11.1588576Z",
+    "measurement_binary_sha256":  "0f9e6c25ddaaaa5f4362e9910d13370bcb265d6c52e0fe4a14d5c109dd9cf788"
+}

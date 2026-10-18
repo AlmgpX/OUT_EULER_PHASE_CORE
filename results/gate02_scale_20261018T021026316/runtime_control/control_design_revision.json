@@ -1,0 +1,6 @@
+{
+    "basis":  "Full-day matched scenarios: 43200 ticks, seed 42002, four workers",
+    "earlier_short_control":  "NOT RUN: superseded before the first control execution by full-day controls to measure the daily latency tail",
+    "primary_matrix":  "All frozen primary cases unchanged",
+    "recorded_utc":  "2026-10-18T04:35:25.1850527Z"
+}

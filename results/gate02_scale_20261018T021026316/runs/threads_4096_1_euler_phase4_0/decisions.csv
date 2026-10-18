@@ -1,0 +1,6 @@
+kind,npc,tick,actual,without_memory,subject,action,object,source,score,supported_by_perception,physically_supported,risk_opportunity,witnessed_subject,witnessed_object,witnessed_tick,raw_danger,used_danger
+useful_risk_response,6,114,REPORT,ROUTINE,0,0,1,6,0.999987,1,1,1,0,1,0,0.175434,0.58
+false_accusation,1665,15,REPORT,ROUTINE,3040,0,3042,3035,0.999987,1,0,0,0,0,0,0,0.58
+false_accusation,2385,15,REPORT,ROUTINE,938,0,940,933,0.999987,1,0,0,0,0,0,0,0.58
+false_accusation,2622,18,REPORT,ROUTINE,938,0,940,933,0.999987,1,0,0,0,0,0,0,0.58
+false_accusation,3825,15,REPORT,ROUTINE,938,0,940,933,0.999987,1,0,0,0,0,0,0,0.58

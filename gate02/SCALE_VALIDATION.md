@@ -209,7 +209,7 @@ An additional profiling executable disables external evidence maps, risk-history
 assessment and causal-event trace writes. It preserves perception delivery, model
 updates, query, transport, policy, reputation commits, physics and LOD. Its quality
 metrics are unavailable, not zero errors. Before interpreting its timing, compare
-world/memory/input/decision digests against the frozen audited full-day cases. This
+world/memory/input/decision digests against the frozen audited full-day cases.
 For this control only, off-cadence sensors are rejected before geometry/LOS rather
 than after it. These predicates commute for delivered observations; digest checks
 must confirm identical game inputs and state. Exact missed-observation counts are
@@ -219,5 +219,16 @@ an uninstrumented shipping frame benchmark. The minimum scenario population is
 correctly rejected below 12 because its encounter cohort has 12 members; all frozen
 measurement populations were already at least 256.
 
-NOT RUN until native runs finish. `results/gate02_scale` is separate from the immutable
-`results/gate02`. SCALE completion and the old empirical NO-GO are separate statuses.
+Completed locally in Release x64: 99/99 primary cases (72 worker/replay cases,
+18 full-day cases, nine three-day cases), 18 full-day runtime controls, 15 exact-risk
+coverage controls and nine audited Direct references. Native tests: 13/13 passed.
+Evidence integrity and all 18 worker/replay groups passed their recorded checks.
+See [actual results](../results/gate02_scale_20261018T021026316/SCALE_VALIDATION_RESULTS.md)
+and its machine-readable journals. Partial earlier series and the failed raw-padding
+checksum control remain preserved and excluded from primary measurements.
+
+ThreadSanitizer and pure per-phase CPU quantiles are NOT RUN; the report states their
+specific platform/accounting limits. Measured elapsed stage quantiles, whole-thread
+and process CPU totals remain separate. No advantage or emergence is inferred.
+`results/gate02` is unchanged. SCALE completion and the old empirical NO-GO are
+separate statuses; completing this experiment does not declare Gate 02 accepted.

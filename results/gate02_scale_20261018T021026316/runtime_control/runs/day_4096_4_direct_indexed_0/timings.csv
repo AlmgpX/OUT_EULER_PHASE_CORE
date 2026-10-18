@@ -1,0 +1,13 @@
+stage,scope,p50_ms,p95_ms,p99_ms,total_ms
+complete_tick,wall,0.3014,0.3982,0.5331,14281.9952
+spatial_grid,wall,0.0452,0.0482,0.0582,1967.1348
+think,wall,0.0664,0.107,0.1302,3043.8108
+perception,sum_actor_elapsed,0.0686,0.1516,0.1807,3566.3327
+memory_adapter_query,sum_actor_elapsed,0.0135,0.0291,0.0427,650.8904
+decision,sum_actor_elapsed,0.0729,0.099,0.1138,3167.4383
+movement,wall,0.0604,0.0921,0.1083,2662.2984
+commit,wall,0.0909,0.1098,0.1656,4920.4854
+memory_begin,wall,0.0001,0.0165,0.0306,227.0716
+memory_store,wall,0,0.0008,0.0062,25.487
+scenario_dispatch,wall,0,0.0001,0.0001,1.8594
+native_step,wall,0.3013,0.398,0.533,14276.9962

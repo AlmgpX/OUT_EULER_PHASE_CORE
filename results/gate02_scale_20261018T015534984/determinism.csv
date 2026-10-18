@@ -1,0 +1,19 @@
+population,backend,measured_cases,status
+256,direct_indexed,4,PASS
+256,euler_muted,4,PASS
+256,euler_phase4,4,PASS
+256,euler_residual8,4,PASS
+256,fiber_stock,4,PASS
+256,xor_majority,4,PASS
+4096,direct_indexed,4,PASS
+4096,euler_muted,4,PASS
+4096,euler_phase4,4,PASS
+4096,euler_residual8,4,PASS
+4096,fiber_stock,4,PASS
+4096,xor_majority,4,PASS
+16384,direct_indexed,4,PASS
+16384,euler_muted,0,NOT RUN
+16384,euler_phase4,2,NOT RUN
+16384,euler_residual8,4,PASS
+16384,fiber_stock,4,PASS
+16384,xor_majority,4,PASS

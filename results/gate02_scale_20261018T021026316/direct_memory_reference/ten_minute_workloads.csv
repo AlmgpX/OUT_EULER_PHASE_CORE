@@ -1,0 +1,4 @@
+id,population,backend,ticks,simulated_seconds,final_active_at_think,decisions,scheduled_skips,probes,capped_scans,hits,heals
+day_256_4_direct_indexed_0,256,direct_indexed,36000,600,244,236726,8871392,1761369,3497,215,150
+day_4096_4_direct_indexed_0,4096,direct_indexed,36000,600,3867,2990910,140374240,197674688,1117307,3394,7673
+day_16384_4_direct_indexed_0,16384,direct_indexed,36000,600,15509,11994937,559399126,1203954704,6825577,13467,26216

@@ -1,0 +1,14 @@
+kind,npc,tick,actual,without_memory,subject,action,object,source,score,supported_by_perception,physically_supported,risk_opportunity,witnessed_subject,witnessed_object,witnessed_tick,raw_danger,used_danger
+missed_risk_response,160,11600,AID,AID,0,0,0,0,0,0,0,1,2490,1320,11490,0.278623,0.278623
+missed_risk_response,280,8330,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,2410,3720,8180,0.414998,0.414998
+missed_risk_response,414,4866,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,0,2159,4860,0.0254143,0.0254143
+missed_risk_response,1330,1190,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,0,8,1170,0.00107406,0.00107406
+missed_risk_response,1772,5548,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,2560,2570,5540,0.0774822,0.0774822
+missed_risk_response,2120,6250,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,2570,2120,6160,0.391171,0.391171
+missed_risk_response,2630,8350,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,0,3595,8310,0.31952,0.31952
+missed_risk_response,3132,1188,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,0,8,1170,0.00103802,0.00103802
+missed_risk_response,3250,7670,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,3400,2532,7640,0.309339,0.309339
+missed_risk_response,3251,7669,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,3400,2532,7640,0.27581,0.27581
+missed_risk_response,3560,11230,AID,AID,0,0,0,0,0,0,0,1,650,600,11140,0.300736,0.300736
+missed_risk_response,3800,8320,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,1490,2800,8020,0.343159,0.343159
+missed_risk_response,3932,7648,ROUTINE,ROUTINE,0,0,0,0,0,0,0,1,3400,2532,7640,0.279307,0.279307

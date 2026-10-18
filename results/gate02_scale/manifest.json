@@ -1,0 +1,110 @@
+{
+    "schema":  1,
+    "section":  "SCALE VALIDATION",
+    "started_utc":  "2026-10-18T01:51:24.7676247Z",
+    "source_revision":  "e17db28a14b2afeb5158363c3414c8e274e13ee2",
+    "source_dirty":  false,
+    "cpu":  "AMD Ryzen 7 3700X 8-Core Processor",
+    "cores":  8,
+    "logical_processors":  16,
+    "physical_memory_bytes":  34301616128,
+    "os":  "Майкрософт Windows 11 Pro",
+    "os_version":  "10.0.22631",
+    "build":  "Release x64",
+    "entity_id_bits":  16,
+    "known_identity_slots":  32,
+    "shortlist":  8,
+    "max_relation_candidates":  24,
+    "max_source_candidates":  8,
+    "memory_cap_per_npc":  4096,
+    "lod_enabled":  true,
+    "full_ai":  false,
+    "extended_budget_seconds":  900,
+    "calibration_sha256":  "45009788e9bdc2425269923df3582faf2da060da3d8d23ab1670d9ec5a011498",
+    "historical_results":  [
+                               {
+                                   "path":  "results/gate02/capacity.csv",
+                                   "sha256":  "1f088c86d27108d1879a4f36048e5c04f85f667e05b1b8c7cc3c117d9821e056"
+                               },
+                               {
+                                   "path":  "results/gate02/capacity_summary.csv",
+                                   "sha256":  "6fd9c8fdd70e3594e6a0b2dcca047a566e86216c51e65a545bee6ea9cbb86bcd"
+                               },
+                               {
+                                   "path":  "results/gate02/collision_diagnostics.csv",
+                                   "sha256":  "c0f7e2c52c060e2b51e5e688a1e55642c608bfb13e69ec613c5d904d915dafb1"
+                               },
+                               {
+                                   "path":  "results/gate02/collision_summary.csv",
+                                   "sha256":  "5b74d8f72da7848e161314be32c2317a0f0e7e96ac1c191defcfbc602c390207"
+                               },
+                               {
+                                   "path":  "results/gate02/frozen_perception.csv",
+                                   "sha256":  "ea42bcd898185b64b12c690c12eac5f367677bb7c87c619e5998599425560cc9"
+                               },
+                               {
+                                   "path":  "results/gate02/game_runs.csv",
+                                   "sha256":  "0fb24b59b7ca387baf746af6fe3be81864c1f44d7b850697a4a068db11fc2eeb"
+                               },
+                               {
+                                   "path":  "results/gate02/gate02_report.json",
+                                   "sha256":  "2dc5a5d8873404b8426139b9ed4bb9f69c4814092637dbe4b9cce30920d93764"
+                               },
+                               {
+                                   "path":  "results/gate02/gate02_report.txt",
+                                   "sha256":  "1692e72b2395f5bf9f270b8d863996afd8d16bc73c300c873775ac1cf0d39a72"
+                               },
+                               {
+                                   "path":  "results/gate02/machine.json",
+                                   "sha256":  "9d02eff99faae64300223dcfac7e82b7616ad8ad1f4720ad923145ad2507524b"
+                               },
+                               {
+                                   "path":  "results/gate02/math.json",
+                                   "sha256":  "480daa1e762bae2d15838b489b8d35aa22d351b2d781c2012e11e707d5d9b32c"
+                               },
+                               {
+                                   "path":  "results/gate02/memory_tests.json",
+                                   "sha256":  "3e0bd94ef061fb62a167d87dd4849a446283d17f1c996c5b72a894aab100ddb9"
+                               },
+                               {
+                                   "path":  "results/gate02/native_tests.log",
+                                   "sha256":  "614a63a00491f0fd8a222692dc39c2e55fa27cbe7b54c438cb432bf3f9583216"
+                               },
+                               {
+                                   "path":  "results/gate02/retrieval_metrics.csv",
+                                   "sha256":  "93511cfff5899188579553c61ef3bf12a9c86ba64b03f9f4f577773d8a358aca"
+                               },
+                               {
+                                   "path":  "results/gate02/verification.json",
+                                   "sha256":  "fc00d0f7731c92b175d39aec93c737221305975edb848e498584c4c56f3dc02f"
+                               },
+                               {
+                                   "path":  "results/gate02/traces/decisions.csv",
+                                   "sha256":  "ac093cd855bcb3b472b42a5f172d3c6d3b8de357427dbe5d9a548fd0149f0112"
+                               },
+                               {
+                                   "path":  "results/gate02/traces/full_consequences.csv",
+                                   "sha256":  "0f4b236d006118d4d6b23a1b47ef00ff7510386ae8978f3045c4e322dc6578cc"
+                               },
+                               {
+                                   "path":  "results/gate02/traces/full_decisions.csv",
+                                   "sha256":  "56e316aad7d82a0dbf0aae0b698ed62366ef616a78e7f28be0da0dcc9dde9786"
+                               },
+                               {
+                                   "path":  "results/gate02/traces/full_perceptions.csv",
+                                   "sha256":  "ca4ff5e3b3a95fa62b7b70e45a364585f8046fd12833666c1f4ea986e279004b"
+                               },
+                               {
+                                   "path":  "results/gate02/traces/full_physical_events.csv",
+                                   "sha256":  "f2af03e495de93d016fec4660a1ec26c27602ecb7d06f56da4e8610f01cee53f"
+                               },
+                               {
+                                   "path":  "results/gate02/traces/full_trace_checks.csv",
+                                   "sha256":  "4ca48dc6e571eceb5f6220068214697b8950b535e80dbe1fc00cd9315ce69f9c"
+                               },
+                               {
+                                   "path":  "results/gate02/traces/perceptions.csv",
+                                   "sha256":  "eae14591836f187b353a6692f36b21be3cff4a6a55b2d8d1c1d9e4fca4345ec8"
+                               }
+                           ]
+}

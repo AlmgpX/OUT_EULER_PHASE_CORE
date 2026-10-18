@@ -1,0 +1,5 @@
+worker,think_active_wall_ms,movement_active_wall_ms,think_os_cpu_ms,movement_os_cpu_ms
+0,467.4227,297.9048,187.5,187.5
+1,436.9139,263.7419,0,15.625
+2,717.1348,318.1692,0,0
+3,886.0994,330.3321,0,0

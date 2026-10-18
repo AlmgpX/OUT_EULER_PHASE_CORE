@@ -1,0 +1,8 @@
+{
+    "cases":  15,
+    "world_memory_input_decision_identity":  "PASS",
+    "risk_history_coverage":  "No ring eviction; dynamically retained physically supported harm in current window",
+    "thread_scope":  "One 4-worker repeat per affected short event stream; primary 1/4/8/replay event identity recorded separately",
+    "primary_results":  "Unchanged",
+    "completed_utc":  "2026-10-18T06:17:59.4293008Z"
+}
