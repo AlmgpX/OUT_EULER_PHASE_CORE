@@ -88,6 +88,25 @@ def main(folder):
     lines += ['p50/p95/p99 каждого случая находятся в `measurements.csv`, фазы и нагрузки '
               'потоков — в его `timings.csv` и `workers.csv`. '
               'Количество решений и контрольные состояния между потоками совпали.', '',
+             '## Десять минут симуляции', '',
+             'Это зависимый префикс суточного сценария: 36 000 тиков / 600 секунд симуляции / '
+             '20 игровых часов. Время рассчитано непосредственно из первых 36 000 записанных тиков. '
+             'Причинные счётчики в затронутых случаях уточнены по полному внешнему журналу; '
+             'времена остаются из первичного запуска.', '']
+    ten_times = {(r['id'], r['stage']): r for r in rows(folder / 'ten_minute_timings.csv')}
+    ten_work = {r['id']: r for r in rows(folder / 'ten_minute_workloads.csv')}
+    prefix_rows = []
+    for c in days:
+        prefix_root = exact if c['id'] in corrections else folder
+        cp = next(r for r in rows(prefix_root / c['path'] / 'checkpoints.csv') if r['ticks'] == '36000')
+        work, timing = ten_work[c['id']], ten_times[(c['id'], 'complete_tick')]
+        prefix_rows.append([c['population'], LABEL[c['backend']], work['final_active_at_think'], work['decisions'],
+                            '/'.join(number(timing[k]) for k in ('p50_ms', 'p95_ms', 'p99_ms')),
+                            '/'.join(cp[k] for k in ('risk_opportunities', 'missed_risk_responses', 'useful_risk_responses')),
+                            cp['false_accusations'] if c['backend'] != 'fiber_stock' else 'N/A'])
+    table(lines, ['NPC', 'Память', 'Активных в конце', 'Решений', 'p50/p95/p99, мс',
+                  'Возможностей/пропущено/полезных', 'Обвинений без физ. опоры'], prefix_rows)
+    lines += ['Все фазы префикса — `ten_minute_timings.csv`, нагрузка — `ten_minute_workloads.csv`.', '',
              '## Суточная нагрузка и время тика', '',
              'Время ниже — полное инструментированное время на часах процессора: сценарная доставка + '
              'нативный шаг. Оно включает внешний оценщик и причинные журналы. '
