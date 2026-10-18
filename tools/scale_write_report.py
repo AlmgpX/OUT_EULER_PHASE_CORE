@@ -190,6 +190,32 @@ def main(folder):
                              'PASS'])
     table(lines, ['NPC', 'Память', 'Аудит p99, мс', 'Без аудита p50/p95/p99, мс', 'Макс., мс',
                   'Средний recall, мкс', 'Средняя payload-запись, мкс', 'CPU процесса, мс', 'Состояния совпали'], profile_rows)
+    lines += ['## Где Euler выигрывает или проигрывает в этих измерениях', '',
+              'Ниже сопоставлены реальные суточные запуски. Средняя задержка запроса относится '
+              'к собственному потоку запросов каждого метода: после разных действий эти потоки '
+              'могут различаться. Это инженерное сравнение, не изолированный микробенчмарк и '
+              'не причинная оценка превосходства игровых решений.', '']
+    comparisons = []
+    for n in (256, 4096, 16384):
+        direct = data[f'day_{n}_4_direct_indexed_0']
+        euler = data[f'day_{n}_4_euler_residual8_0']
+        direct_q = 1000 * float(direct['query_total_ms']) / max(1, int(direct['queries']))
+        euler_q = 1000 * float(euler['query_total_ms']) / max(1, int(euler['queries']))
+        saved = int(direct['model_bytes']) - int(euler['model_bytes'])
+        total_direct = int(direct['world_bytes']) + int(direct['model_bytes'])
+        comparisons.append([n, number(direct_q), number(euler_q), number(euler_q / direct_q if direct_q else 0, 1),
+                            number(saved / 1048576), number(100 * saved / total_direct, 2),
+                            direct['false_matches'] + '/' + euler['false_matches'],
+                            direct['source_errors'] + '/' + euler['source_errors']])
+    table(lines, ['NPC', 'Exact recall, мкс', 'Residual8 recall, мкс', 'Отношение задержек',
+                  'Экономия модели, MiB', 'Экономия мира+модели, %', 'Ошибки факта Exact/Euler',
+                  'Ошибки источника Exact/Euler'], comparisons)
+    lines += ['Время восстановления, занимаемые байты и ошибки принятого факта показаны раздельно. '
+              'Влияние интерференции, signed cancellation и root-filter потерь в каждом ложном '
+              'восстановлении здесь не изолировано: объявлять все такие ошибки одной интерференцией нельзя. '
+              'Отказы личности, потерянные cue, кандидаты и пропуски сенсоров приведены отдельно; '
+              'сам рост популяции не означает рост допустимого числа локальных личностей. '
+              'Изменение количества обвинений не объявляется преимуществом характера или качества.', '']
     lines += ['Средний recall включает выбор ограниченных кандидатов и оба канала. Payload-запись '
               'измеряет store; доставка, локальные ID и транспорт входят в остальные фазы. '
               'p50/p95/p99 perception, memory adapter/query, memory store, decision, movement, commit '
