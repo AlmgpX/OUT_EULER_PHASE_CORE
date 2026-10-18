@@ -1,0 +1,197 @@
+Start testing: Oct 18 04:09 Беларусь (зима)
+----------------------------------------------------------
+1/9 Testing: algebra
+1/9 Test: algebra
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_euler_phase_tests.exe"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"algebra" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+ALGEBRA PASS; assertions=2523736 failures=0 max_float64_error=1.19187e-15 hot_allocations=0
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"algebra" end time: Oct 18 04:09 Беларусь (зима)
+"algebra" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/9 Testing: reject_carry_mutant
+2/9 Test: reject_carry_mutant
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_euler_phase_tests.exe" "--mutate-bind"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"reject_carry_mutant" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+FAIL control vectors
+FAIL opposite involution
+FAIL identity and inverse
+FAIL every key recovery
+FAIL opposite involution
+FAIL identity and inverse
+FAIL every key recovery
+FAIL opposite involution
+FAIL identity and inverse
+FAIL every key recovery
+FAIL opposite involution
+FAIL identity and inverse
+ALGEBRA FAIL; assertions=2523736 failures=256241 max_float64_error=1.19187e-15 hot_allocations=0
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"reject_carry_mutant" end time: Oct 18 04:09 Беларусь (зима)
+"reject_carry_mutant" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/9 Testing: reject_table_mutant
+3/9 Test: reject_table_mutant
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_euler_phase_tests.exe" "--mutate-table"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"reject_table_mutant" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+FAIL independent cosine reference
+ALGEBRA FAIL; assertions=2523736 failures=1 max_float64_error=0.05 hot_allocations=0
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"reject_table_mutant" end time: Oct 18 04:09 Беларусь (зима)
+"reject_table_mutant" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/9 Testing: gate02_superposition
+4/9 Test: gate02_superposition
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_gate02_memory_tests.exe"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"gate02_superposition" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+SUPERPOSITION PASS checks=66040 failed=0 hot_allocations=0 rescalings=10
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"gate02_superposition" end time: Oct 18 04:09 Беларусь (зима)
+"gate02_superposition" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/9 Testing: gate02_reject_memory_mutant
+5/9 Test: gate02_reject_memory_mutant
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_gate02_memory_tests.exe" "--mutate-memory"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"gate02_reject_memory_mutant" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+d=16 backend=direct_indexed answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=16 backend=xor_majority answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=16 backend=fhrr_float32 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=16 backend=qfhrr_int16 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=16 backend=euler_phase4 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=16 backend=euler_residual8 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=64 backend=direct_indexed answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=64 backend=xor_majority answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=64 backend=fhrr_float32 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=64 backend=qfhrr_int16 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=64 backend=euler_phase4 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=64 backend=euler_residual8 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=256 backend=direct_indexed answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=256 backend=xor_majority answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=256 backend=fhrr_float32 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=256 backend=qfhrr_int16 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=256 backend=euler_phase4 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+d=256 backend=euler_residual8 answer=-1 score=0 runner=0
+FAIL known event recovered without raw event list
+SUPERPOSITION FAIL checks=66016 failed=18 hot_allocations=0 rescalings=10
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"gate02_reject_memory_mutant" end time: Oct 18 04:09 Беларусь (зима)
+"gate02_reject_memory_mutant" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/9 Testing: gate02_reject_lut_mutant
+6/9 Test: gate02_reject_lut_mutant
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_gate02_memory_tests.exe" "--mutate-table"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"gate02_reject_lut_mutant" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+FAIL integer LUT versus independent float64
+SUPERPOSITION FAIL checks=66040 failed=1 hot_allocations=0 rescalings=10
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"gate02_reject_lut_mutant" end time: Oct 18 04:09 Беларусь (зима)
+"gate02_reject_lut_mutant" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/9 Testing: gate02_fiber_invariants
+7/9 Test: gate02_fiber_invariants
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_gate02_game.exe" "--fiber-selftest"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"gate02_fiber_invariants" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+PASS 2282 assertions; procedural held-out matches=3472/4000 (includes safety-ineligible teacher cases in denominator; diagnostic only); interactions=44; replay=5465843657008998943; bank=14534943826093559650
+<end of output>
+Test time =   0.97 sec
+----------------------------------------------------------
+Test Passed.
+"gate02_fiber_invariants" end time: Oct 18 04:09 Беларусь (зима)
+"gate02_fiber_invariants" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/9 Testing: gate02_perception_isolation
+8/9 Test: gate02_perception_isolation
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_gate02_game.exe" "--isolation"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"gate02_perception_isolation" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+PERCEPTION ISOLATION PASS hidden=1 evaluator_truth=1 witnessed=1 muted=1
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"gate02_perception_isolation" end time: Oct 18 04:09 Беларусь (зима)
+"gate02_perception_isolation" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/9 Testing: gate02_reject_oracle_mutant
+9/9 Test: gate02_reject_oracle_mutant
+Command: "E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02/out_gate02_game.exe" "--mutate-isolation"
+Directory: E:/DELIRIUM_INTERACTIVE/OUT_EULER_PHASE_CORE/build-gate02
+"gate02_reject_oracle_mutant" start time: Oct 18 04:09 Беларусь (зима)
+Output:
+----------------------------------------------------------
+PERCEPTION ISOLATION FAIL hidden=0 evaluator_truth=1 witnessed=1 muted=1
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"gate02_reject_oracle_mutant" end time: Oct 18 04:09 Беларусь (зима)
+"gate02_reject_oracle_mutant" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Oct 18 04:09 Беларусь (зима)
