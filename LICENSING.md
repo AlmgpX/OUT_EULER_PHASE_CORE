@@ -37,3 +37,13 @@ and publishing policy, not an independent legal opinion or a guarantee of
 enforceability in every jurisdiction. The GitHub repository remains **private**;
 public release requires a separate review of the final license and material boundary.
 No automatic public-release action is part of the verification script.
+
+## Gate 02 experimental consumer
+
+`gate02/fiber/` is a pinned private experimental copy of the founder's public
+OUT FIBER source. Its included LICENSE and LicenseRef-OUT-Source-Review-1.0 headers
+remain applicable; it is not relicensed under the Euler research grant. Provenance,
+source commit, file hashes and a reproducible adapter patch are retained alongside it.
+The founder authorized this maintenance and experiment. No closed Guard/Motor model,
+animation bank or nonpublic dataset is included. This authorization does not broaden
+the public permissions of the original MDLP project. The repository stays private.

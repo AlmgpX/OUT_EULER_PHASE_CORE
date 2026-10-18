@@ -1,3 +1,6 @@
 /build/
 /results/*.tmp
 /results/history/
+/build-gate02/
+/results/gate02/history/
+/results/gate02_development/

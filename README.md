@@ -1,5 +1,10 @@
 # OUT EULER PHASE CORE
 
+Gate 02 adds native superposition associative memory and an experimental OUT FIBER
+game consumer. See [Gate 02](gate02/README.md). Run `VERIFY_EULER_PHASE_GATE02.cmd`;
+its results are separate from the Gate 01 measurements below. The frozen protocol
+and calibration are committed before confirmatory seeds are executed.
+
 Standalone C++20 finite-phase algebra and a native, reproducible comparison against
 direct low-precision storage and XOR with reversible permutations.
 

@@ -1,0 +1,168 @@
+diff --git a/OUT_FIBER/include/fiber.hpp b/OUT_FIBER/include/fiber.hpp
+index 5c6bb48..0cb7977 100644
+--- a/OUT_FIBER/include/fiber.hpp
++++ b/OUT_FIBER/include/fiber.hpp
+@@ -34,6 +34,17 @@ struct Observation {
+     uint8_t cue=0; bool visible=false, blockedShot=false, critical=false;
+     int enemy=-1, ally=-1; Vec clue{};
+ };
++// Gate 02 owner-authorized adapter. This view contains perceived facts, never a World pointer.
++struct MemoryEvent {uint32_t root=0,tick=0;uint16_t subject=0,action=0,object=0,source=0;Vec at{};bool direct=true;int16_t polarity=1;};
++struct Decision;
++struct MemoryHook {
++    virtual ~MemoryHook()=default;
++    virtual void begin(uint32_t tick)=0;
++    virtual void truth(const MemoryEvent&) {} // evaluator only; never passed into Agent
++    virtual void perceive(size_t observer,const MemoryEvent&,uint32_t received_tick)=0;
++    virtual void adjust(size_t observer,uint32_t tick,Vec position,int contact,Observation&)=0;
++    virtual void decided(size_t observer,uint32_t tick,Vec position,const Observation& raw,const Observation& used,const Decision&,Vec goal)=0;
++};
+ // Compact policy memory, separate from physical state and long-lived social context.
+ struct Mind {
+     std::array<float,4> inhibition{};
+@@ -45,7 +56,7 @@ struct Mind {
+     uint8_t focus=0;
+ };
+ static_assert(sizeof(Mind)<=64,"Policy memory budget exceeded");
+-struct Decision { Action action=Routine; float intensity=.5f, margin=0; uint16_t branch=65535; uint8_t candidates=0; bool ambiguous=false, blocked=false, held=false; };
++struct Decision { Action action=Routine; float intensity=.5f, margin=0; uint16_t branch=65535; uint8_t candidates=0; bool ambiguous=false, blocked=false, held=false; std::array<float,Actions> scores{}; Action without_memory=Routine; };
+ struct Branch {
+     uint16_t prototype=0, support=0;
+     std::array<uint16_t,4> cues{};
+@@ -156,6 +167,8 @@ class World {
+     int cell(float,float) const;
+ public:
+     Bank bank; Map map;
++    MemoryHook* memoryHook=nullptr;
++    bool memoryExperiment=false;
+     std::vector<float> x,y,vx,vy;
+     std::vector<Actor> actors;
+     Player player; Input input; Metrics metrics;
+@@ -170,6 +183,8 @@ public:
+     bool fullAI=false,lodEnabled=true; float wanted=0;int32_t timeOffset=0;
+     explicit World(size_t population=1024,uint32_t seed=41917,unsigned workers=1);
+     void step(); void signal(Vec,float strength=1,bool crime=false);
++    void perceiveAction(uint16_t subject,uint16_t object,uint16_t action,Vec at);
++    void announce(uint16_t speaker,uint16_t subject,uint16_t object,uint16_t action,uint32_t claim,uint32_t claimTick,Vec claimAt,int16_t polarity=1);
+     std::string interact(); std::string attack(); std::string consume(bool water);
+     std::string rest(); std::string talk(int);
+     void choose(int);void openConversation(int);int itemCount(Item)const;bool take(Item,int=1);void give(Item,int=1);
+diff --git a/OUT_FIBER/src/bank.cpp b/OUT_FIBER/src/bank.cpp
+index d2cbd3d..5fc1ce9 100644
+--- a/OUT_FIBER/src/bank.cpp
++++ b/OUT_FIBER/src/bank.cpp
+@@ -185,7 +185,9 @@ Decision Bank::decide(Mind& mind,const Observation& o,Role role,float courage,fl
+     for(auto& x:mind.inhibition)x*=.91f;
+     mind.inhibition[best%4]=clamp(mind.inhibition[best%4]+.1f);
+     mind.action=uint8_t(best);mind.cue=cue;mind.branch=branch[best];mind.confidence=clamp(margin/.6f);mind.intensity=intensity[best];mind.correction=correction[best];
+-    return {Action(best),intensity[best],margin,branch[best],uint8_t(count*Branches),ambiguous,blocked,held};
++    Decision result{Action(best),intensity[best],margin,branch[best],uint8_t(count*Branches),ambiguous,blocked,held};
++    for(int a=0;a<Actions;++a)result.scores[a]=scores[a];
++    return result;
+ }
+ uint64_t Bank::checksum()const{
+     uint64_t h=1469598103934665603ull;
+diff --git a/OUT_FIBER/src/world.cpp b/OUT_FIBER/src/world.cpp
+index e022330..ee547f6 100644
+--- a/OUT_FIBER/src/world.cpp
++++ b/OUT_FIBER/src/world.cpp
+@@ -131,7 +131,7 @@ void World::think(size_t begin,size_t end){
+         bool sleeping=a.life==Sleep&&std::abs(x[i]-a.homeAt.x)+std::abs(y[i]-a.homeAt.y)<2;
+         uint32_t interval=fullAI?1:sleeping?120:a.lod==0?6:a.lod==1?30:240;
+         if((tick+uint32_t(i))%interval!=0)continue;
+-        auto remember=[&](uint32_t id){if(!id||std::find(a.recentEvents.begin(),a.recentEvents.end(),id)!=a.recentEvents.end())return;a.recentEvents[a.eventHead++%4]=id;a.rumor=id;m.rumors++;};
++        auto remember=[&](uint32_t id){if(memoryExperiment||!id||std::find(a.recentEvents.begin(),a.recentEvents.end(),id)!=a.recentEvents.end())return;a.recentEvents[a.eventHead++%4]=id;a.rumor=id;m.rumors++;};
+         Observation o;o.health=a.hp/100;o.need=std::max(a.hunger,std::max(a.thirst,a.fatigue));o.critical=a.hp<34;
+         int cx=int(x[i]/8),cy=int(y[i]/8);float enemyDist=24*24,allyDist=20*20,alarm=0;int social=0,probes=0,friendId=-1;
+         // Rotate the starting bucket for fairness without changing replay or thread ordering.
+@@ -155,8 +155,8 @@ void World::think(size_t begin,size_t end){
+         Vec enemy{};
+         if(o.enemy>=0){enemy=o.enemy==int(actors.size())?player.at:Vec{x[o.enemy],y[o.enemy]};o.distance=std::sqrt(enemyDist);o.visible=map.line({x[i],y[i]},enemy)&&(!player.sneaking||o.enemy!=int(actors.size())||o.distance<10);}
+         if(o.visible){o.danger=clamp(1-o.distance/26);a.clue=enemy;a.lastSeen=tick;o.cue=2;}
+-        else if(tick-a.lastSeen<300&&a.lastSeen){o.danger=.24f;o.cue=1;o.clue=a.clue;}
+-        for(auto& event:events)if(event.id){if(event.until>tick){float dx=x[i]-event.at.x,dy=y[i]-event.at.y,d=dx*dx+dy*dy;float radius=event.strength*28;if(d<radius*radius){float threat=event.strength*(1-std::sqrt(d)/radius)*.55f;if(threat>o.danger){o.danger=threat;o.cue=1;a.clue=event.at;a.lastSeen=tick;}remember(event.id);}}if(event.crime&&a.role==Guard&&std::find(a.recentEvents.begin(),a.recentEvents.end(),event.id)!=a.recentEvents.end())a.mind.eventId=event.id;}
++        else if(!memoryExperiment&&tick-a.lastSeen<300&&a.lastSeen){o.danger=.24f;o.cue=1;o.clue=a.clue;}
++        if(!memoryExperiment)for(auto& event:events)if(event.id){if(event.until>tick){float dx=x[i]-event.at.x,dy=y[i]-event.at.y,d=dx*dx+dy*dy;float radius=event.strength*28;if(d<radius*radius){float threat=event.strength*(1-std::sqrt(d)/radius)*.55f;if(threat>o.danger){o.danger=threat;o.cue=1;a.clue=event.at;a.lastSeen=tick;}remember(event.id);}}if(event.crime&&a.role==Guard&&std::find(a.recentEvents.begin(),a.recentEvents.end(),event.id)!=a.recentEvents.end())a.mind.eventId=event.id;}
+         a.mind.fear=clamp(fearBefore_[i]*.94f+o.danger*.05f+(social?alarm/social*.008f:0));o.danger=std::max(o.danger,a.mind.fear*.7f);o.social=social?float(social)/12:0;
+         if(!o.visible&&a.sanity<.3f&&(tick/600+uint32_t(i))%3!=0){o.cue=1;o.danger=std::max(o.danger,.28f+a.stress*.12f);uint32_t key=hash(seed,uint32_t(i),tick/900);a.clue={clamp(x[i]+(random01(key)-.5f)*18,4,Width-4),clamp(y[i]+(random01(hash(key,1))-.5f)*18,4,Height-4)};}
+         if(o.ally>=0){o.aid=(1-std::sqrt(allyDist)/20)*(1-actors[o.ally].hp/100);if(o.aid>.18f&&!o.visible)o.cue=3;}
+@@ -164,7 +164,16 @@ void World::think(size_t begin,size_t end){
+             // Friendly body gate for local attacks, not a global O(N) ray test.
+             int c=cell(x[i],y[i]);for(uint32_t k=offsets_[c];k<offsets_[c+1]&&k<offsets_[c]+48;k++){auto j=order_[k];if(j==i||actors[j].team!=a.team)continue;Vec da{x[j]-x[i],y[j]-y[i]},db{enemy.x-x[i],enemy.y-y[i]};float len=db.x*db.x+db.y*db.y;float t=len>0?(da.x*db.x+da.y*db.y)/len:0;float ex=da.x-db.x*t,ey=da.y-db.y*t;if(t>0&&t<1&&ex*ex+ey*ey<.36f)o.blockedShot=true;}
+         }
++        if(memoryExperiment&&!o.visible)o.enemy=-1;
++        if(memoryExperiment&&o.ally>=0&&!map.line({x[i],y[i]},{x[o.ally],y[o.ally]})){o.ally=-1;o.aid=0;}
++        const auto raw=o;
++        auto shadow_mind=a.mind;
++        const auto shadow=memoryHook?bank.decide(shadow_mind,raw,Role(a.role),clamp(a.courage+a.drunk*.1f-a.stress*.2f),a.affinity,seed,uint32_t(i),tick,mode):Decision{};
++        if(memoryHook)memoryHook->adjust(i,tick,{x[i],y[i]},friendId,o);
++        if(memoryExperiment&&!o.visible&&o.cue==1)a.clue=o.clue;
++        if(memoryExperiment){a.lastSeen=0;a.rumor=0;a.recentEvents.fill(0);a.mind.eventId=0;}
+         int old=a.mind.action;auto decision=bank.decide(a.mind,o,Role(a.role),clamp(a.courage+a.drunk*.1f-a.stress*.2f),a.affinity,seed,uint32_t(i),tick,mode);
++        decision.without_memory=memoryHook?shadow.action:decision.action;
+         m.decisions++;m.ambiguous+=decision.ambiguous;m.safetyBlocks+=decision.blocked;m.held+=decision.held;m.switches+=old!=decision.action;
+         if(a.life==Socialize&&friendId>=0&&tick>=a.nextSocial){a.partner=friendId;a.nextSocial=tick+300;a.loneliness=std::max(0.f,a.loneliness-.08f);auto& bond=a.bonds[hash(uint32_t(friendId))%4];if(bond.peer!=friendId)bond={friendId,0,0};bond.trust=int16_t(std::min(100,int(bond.trust)+1));bond.meetings=uint16_t(std::min(65000,int(bond.meetings)+1));m.socials++;}
+         switch(decision.action){
+@@ -175,6 +184,7 @@ void World::think(size_t begin,size_t end){
+         case Flee:{Vec d=normalized({x[i]-enemy.x,y[i]-enemy.y});if(o.enemy<0)d=normalized({x[i]-a.clue.x,y[i]-a.clue.y});a.goal={clamp(x[i]+d.x*22,4,Width-4),clamp(y[i]+d.y*22,4,Height-4)};break;}
+         case Report:a.goal=map.sites[a.team?6:3].at;break;
+         }
++        if(memoryHook)memoryHook->decided(i,tick,{x[i],y[i]},raw,o,decision,a.goal);
+         // Applying interactions after the parallel phases keeps results independent of worker count.
+         if(decision.action==Engage&&o.enemy>=0&&o.distance<2.8f&&(tick+uint32_t(i))%30==0){intents_[i]={o.enemy,7.f,0};}
+         if(decision.action==Aid&&o.ally>=0&&allyDist<9&&(tick+uint32_t(i))%12==0)intents_[i]={o.ally,0,4.f};
+@@ -236,6 +246,7 @@ void World::move(size_t begin,size_t end){
+     }
+ }
+ void World::step(){
++    if(memoryHook){if(workers()!=1)throw std::logic_error("Gate 02 hook requires serial native world commits");memoryHook->begin(tick);}
+     auto total=Clock::now();metrics={};std::fill(local_.begin(),local_.end(),Metrics{});std::fill(intents_.begin(),intents_.end(),Intent{});
+     for(size_t i=0;i<actors.size();i++){fearBefore_[i]=actors[i].mind.fear;rumorBefore_[i]=actors[i].rumor;}
+     auto start=Clock::now();grid();metrics.gridMs=ms(start);
+@@ -244,7 +255,8 @@ void World::step(){
+     start=Clock::now();x.swap(nextX_);y.swap(nextY_);
+     for(size_t i=0;i<actors.size();i++){
+         auto& intent=intents_[i];if(intent.target>=0){if(intent.target==int(actors.size())){player.hp=std::max(0.f,player.hp-intent.damage);metrics.hits+=intent.damage>0;if(intent.damage>0)bleed(player.at,intent.damage,hash(seed,tick,uint32_t(i)));}
+-            else if(intent.target<int(actors.size())){auto& to=actors[intent.target];if(to.hp>0){to.hp=clamp(to.hp-intent.damage+intent.heal,0,100);metrics.hits+=intent.damage>0;metrics.heals+=intent.heal>0;if(intent.damage>0){bleed({x[intent.target],y[intent.target]},intent.damage,hash(seed,tick,uint32_t(i)));to.stress=clamp(to.stress+.02f);}if(to.hp<=0){int c=cell(x[intent.target],y[intent.target]);for(uint32_t k=offsets_[c];k<offsets_[c+1]&&k<offsets_[c]+64;k++){auto j=order_[k];if(actors[j].hp<=0||actors[j].team!=to.team)continue;bool friendLost=false;for(auto& bond:actors[j].bonds)if(bond.peer==intent.target&&bond.trust>0)friendLost=true;actors[j].stress=clamp(actors[j].stress+.08f);if(friendLost){actors[j].grief=clamp(actors[j].grief+.6f);actors[j].sanity=clamp(actors[j].sanity-.06f,.1f,1);}}}}}}
++            else if(intent.target<int(actors.size())){auto& to=actors[intent.target];if(to.hp>0){const float before=to.hp;to.hp=clamp(to.hp-intent.damage+intent.heal,0,100);if(to.hp<before)perceiveAction(uint16_t(i),uint16_t(intent.target),0,{x[intent.target],y[intent.target]});if(to.hp>before)perceiveAction(uint16_t(i),uint16_t(intent.target),1,{x[intent.target],y[intent.target]});metrics.hits+=intent.damage>0;metrics.heals+=intent.heal>0;if(intent.damage>0){bleed({x[intent.target],y[intent.target]},intent.damage,hash(seed,tick,uint32_t(i)));to.stress=clamp(to.stress+.02f);}if(to.hp<=0){int c=cell(x[intent.target],y[intent.target]);for(uint32_t k=offsets_[c];k<offsets_[c+1]&&k<offsets_[c]+64;k++){auto j=order_[k];if(actors[j].hp<=0||actors[j].team!=to.team)continue;bool friendLost=false;for(auto& bond:actors[j].bonds)if(bond.peer==intent.target&&bond.trust>0)friendLost=true;actors[j].stress=clamp(actors[j].stress+.08f);if(friendLost){actors[j].grief=clamp(actors[j].grief+.6f);actors[j].sanity=clamp(actors[j].sanity-.06f,.1f,1);}}}}}}
++        if(memoryHook&&tick%120==0&&std::hypot(actors[i].goal.x-x[i],actors[i].goal.y-y[i])<3)perceiveAction(uint16_t(i),uint16_t(i),2,{x[i],y[i]});
+         auto& m=local_[i];metrics.decisions+=m.decisions;metrics.ambiguous+=m.ambiguous;metrics.safetyBlocks+=m.safetyBlocks;metrics.held+=m.held;metrics.switches+=m.switches;metrics.probes+=m.probes;metrics.capped+=m.capped;metrics.collisions+=m.collisions;metrics.rumors+=m.rumors;metrics.arrivals+=m.arrivals;
+         metrics.socials+=m.socials;if(actors[i].hp>0){if(actors[i].lod==0)metrics.nearActors++;else if(actors[i].lod==1)metrics.midActors++;else metrics.farActors++;if(actors[i].life==Sleep&&std::abs(x[i]-actors[i].homeAt.x)+std::abs(y[i]-actors[i].homeAt.y)<2)metrics.sleepers++;}
+         if(actors[i].role==Guard&&actors[i].mind.eventId)for(auto& event:events)if(event.id==actors[i].mind.eventId&&event.crime&&!event.reported){event.reported=true;wanted=std::min(100.f,wanted+15);}
+@@ -259,6 +271,23 @@ void World::step(){
+     }
+     updateEffects();if(tick%60==0)updateSandbox(1.f/30);wanted=std::max(0.f,wanted-.002f*Dt);tick++;metrics.commitMs=ms(start);metrics.totalMs=ms(total);
+ }
++void World::perceiveAction(uint16_t subject,uint16_t object,uint16_t action,Vec at){
++    if(!memoryHook)return;
++    memoryHook->truth({hash(seed,tick,uint32_t(subject)*4+action,0xFACE),tick,subject,action,object,0,at,true});
++    for(size_t witness=0;witness<actors.size();++witness)if(actors[witness].hp>0){
++        const Vec from{x[witness],y[witness]};
++        if(std::hypot(from.x-at.x,from.y-at.y)<=20&&map.line(from,at)){
++            const uint32_t root=hash(seed,tick,uint32_t(subject)*4+action,uint32_t(witness));
++            memoryHook->perceive(witness,{root,tick,subject,action,object,uint16_t(witness),at,true},tick);
++        }
++    }
++}
++void World::announce(uint16_t speaker,uint16_t subject,uint16_t object,uint16_t action,uint32_t claim,uint32_t claimTick,Vec claimAt,int16_t polarity){
++    if(!memoryHook||speaker>=actors.size()||actors[speaker].hp<=0)return;
++    Vec at{x[speaker],y[speaker]};
++    for(size_t listener=0;listener<actors.size();++listener)if(actors[listener].hp>0&&std::hypot(x[listener]-at.x,y[listener]-at.y)<=12)
++        memoryHook->perceive(listener,{claim,claimTick,subject,action,object,speaker,claimAt,false,polarity},tick);
++}
+ void World::signal(Vec at,float strength,bool crime){auto& e=events[nextEvent%events.size()];e={at,nextEvent++,tick+360,clamp(strength,.1f,3),crime,false};}
+ int World::nearestActor(Vec p,float distance)const{int best=-1;float d=distance*distance;for(size_t i=0;i<actors.size();i++)if(actors[i].hp>0){float dx=x[i]-p.x,dy=y[i]-p.y,q=dx*dx+dy*dy;if(q<d){d=q;best=int(i);}}return best;}
+ bool World::valid()const{if(!std::isfinite(player.hp)||!map.clear(player.at.x,player.at.y))return false;for(size_t i=0;i<x.size();i++)if(!std::isfinite(x[i])||!std::isfinite(y[i])||!std::isfinite(vx[i])||!std::isfinite(vy[i])||!std::isfinite(actors[i].hp)||!map.clear(x[i],y[i]))return false;return true;}
+diff --git a/OUT_FIBER/tests/selftest.cpp b/OUT_FIBER/tests/selftest.cpp
+index 55bf314..cf0dc6c 100644
+--- a/OUT_FIBER/tests/selftest.cpp
++++ b/OUT_FIBER/tests/selftest.cpp
+@@ -8,7 +8,7 @@
+ #include <fstream>
+ #include <set>
+ #include <stdexcept>
+-extern std::atomic<uint64_t> fiberAllocations;
++extern std::atomic<uint64_t>& fiberAllocations;
+ namespace fiber {
+ int selftest(){
+     int checks=0;auto require=[&](bool p,const char* label){if(!p)throw std::runtime_error(label);checks++;};
